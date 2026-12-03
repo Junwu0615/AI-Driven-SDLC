@@ -1,0 +1,9 @@
+# Engineering session records
+
+This index lists closed ReleaseFlow sessions in sequential order. Session records preserve the evidence and decisions available at closure. The approved specifications govern implementation.
+
+| ID | Session | Milestone at closure | Next action |
+| --- | --- | --- | --- |
+| 001 | [Specification governance](001-specification-governance.md) | Requirements, design, and task plan approved. Local baseline checkpoint recorded. | Start T01 in the [approved task plan](../../../specs/001-release-approval/tasks.md#t01--verify-the-sdk-and-establish-the-solution-baseline) after checking repository state and dependency approvals. |
+
+When closing a session, take the next unused three-digit ID, create a record from the [template](TEMPLATE.md), and add its index entry. Preserve earlier records. On resumption, read the latest relevant record and verify its handoff against the current repository, [engineering instructions](../../../AGENTS.md), and approved specifications.

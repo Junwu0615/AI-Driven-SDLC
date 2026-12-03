@@ -21,3 +21,9 @@
 - Default sandbox execution of `wsl.exe` may fail with `Wsl/E_ACCESSDENIED`. If sandbox restrictions block a command, request explicit approval for that command through the supported permission mechanism. Avoid repeating known blocked calls. Prior approvals apply only to the commands they covered. Keep the sandbox and global settings intact.
 - Single-command approval allowed the SDK version and Git status checks to pass. Build and test execution remain unverified. Attribute owner-provided evidence to the owner. If WSL execution remains unavailable, report the limitation and provide commands for manual verification.
 - Preserve the existing SDK and Git metadata. Avoid sudo, apt, snap, and changes to global PATH, shell profiles, or Windows environment variables. Keep `.dotnet/`, `.dotnet-home/`, and `.nuget/packages/` out of Git.
+
+## Session Lifecycle
+
+- On resumption, read the latest relevant record in the [session index](docs/ai/sessions/README.md) and verify the recorded state against the actual repository and approved specifications.
+- When the owner requests closure, use the [session template](docs/ai/sessions/TEMPLATE.md), assign the next sequential session ID, and update the index. Preserve historical session records.
+- Record observed evidence and include an actionable handoff with the next task, prerequisites, and first verification step. Session records preserve history. Approved specifications govern implementation.
