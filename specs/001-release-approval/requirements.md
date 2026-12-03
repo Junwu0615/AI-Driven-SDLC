@@ -1,6 +1,6 @@
 # ReleaseFlow requirements
 
-**Status: Draft for final human approval.** This draft incorporates the project owner's confirmed business decisions. Design begins after the owner explicitly approves this specification.
+**Status: Approved.**
 
 ## Objectives
 
