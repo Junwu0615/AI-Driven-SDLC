@@ -1,4 +1,7 @@
 .idea
+/.dotnet/
+/.dotnet-home/
+/.nuget/packages/
 
 ## A streamlined .gitignore for modern .NET projects
 ## including temporary files, build results, and
