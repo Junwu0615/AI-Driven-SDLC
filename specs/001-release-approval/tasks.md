@@ -1,6 +1,6 @@
 # ReleaseFlow implementation tasks
 
-**Status: Draft for human approval.** Implementation begins after explicit approval of this plan. The approved [requirements](requirements.md) and [design](design.md) govern the work. All tasks are pending. Effort estimates are hands-on time.
+**Status: Approved.** The approved [requirements](requirements.md) and [design](design.md) govern the work. All tasks are pending. Effort estimates are hands-on time.
 
 ## Verification commands
 
