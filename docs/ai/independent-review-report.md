@@ -70,12 +70,12 @@ The named behavioral checks for AC-01–AC-11 are linked in the [acceptance trac
 
 ## Findings
 
-The owner approved the Session 004 dispositions. The local corrections await owner review and publication. [Validation evidence](../validation/validation-report.md#session-004-local-correction-verification).
+The owner approved the Session 004 corrections and explicitly accepted the IR-03 residual risk. The published candidate `479c35b` passed clean checkout and hosted CI. [Published validation evidence](../validation/validation-report.md#session-004-published-candidate-and-delivery-gate).
 
 | ID | Severity | Status | Session 004 evidence |
 | --- | --- | --- | --- |
-| IR-01 | Low | **VERIFIED** | The exact published head `52298b0` passed the WSL clean checkout procedure. The Validation Report and Traceability Matrix link that run and preserve the historical T11 evidence. |
-| IR-02 | Low | **FIXED** | Normalized line endings and removed trailing spaces in the two flagged files. The prospective PR diff against the verified base passed `git diff --check`. |
+| IR-01 | Low | **VERIFIED** | Published candidate `479c35b` passed the WSL clean checkout procedure. The earlier `52298b0` run and historical T11 evidence remain linked. |
+| IR-02 | Low | **FIXED** | Normalized line endings and removed trailing spaces in the two flagged files. The published candidate diff against the verified base passed `git diff --check`. |
 | IR-03 | Low | **ACCEPTED LIMITATION** | The contract requires a pure synchronous domain operation on the supplied current snapshot. The store checks identity and trusts the caller for snapshot provenance. A direct test reproduced publication of a stale same-ID snapshot after approval. The supported HTTP commands use the current snapshot, and the lifecycle and concurrency tests passed. |
 | IR-04 | Low | **FIXED** | Two default Kestrel hosts in the same process passed the isolation test. Temporarily sharing a repository caused the test to receive 200 where it expected 404. |
 | IR-05 | Low | **FIXED** | The OpenAPI test checks the complete method and path set. Adding a temporary `DELETE /releases/{id}` caused the assertion to fail with that extra operation. |
@@ -84,4 +84,4 @@ The owner approved the Session 004 dispositions. The local corrections await own
 
 Storage is process-local and volatile. Decisions are coordinated only within one running instance, and the shared store lock serializes operations across release IDs. Authentication, authorization, and an attributable approval audit trail are outside the approved prototype scope. HTTP race tests verify observable outcomes, while server-side interleaving depends on scheduling.
 
-Delivery remains pending. The owner must review the local changes and explicitly authorize any commit. Hosted CI covers the published head. The corrected candidate requires its own hosted checks after publication. Any separate human GitHub approval requirement remains a delivery gate to verify.
+Delivery awaits final owner approval. The published correction and the documentation follow-up are tracked separately in the Validation Report. GitHub exposed no required formal review for `main`, and PR #1 had no submitted formal reviews when checked.

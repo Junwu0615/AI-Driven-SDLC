@@ -81,7 +81,17 @@ Using the same README commands, SDK 10.0.404 restored four projects from NuGet.o
 | IR-04 | **FIXED** | `SeparateHostsDoNotShareReleaseData` passed with two default hosts in one process. A temporary shared repository produced `Expected: NotFound` and `Actual: OK`. |
 | IR-05 | **FIXED** | `OpenApiDescribesReleaseOperations` passed with the exact five operations. A temporary `DELETE /releases/{id}` produced an unexpected method and path in the collection assertion. |
 
-Both fault injections ran only in the validation clone. After restoration, the clone diff matched the original patch and the full test suite passed again. The local candidate awaits owner review. Hosted CI for a future published correction and any required formal GitHub review remain delivery gates.
+Both fault injections ran only in the validation clone. After restoration, the clone diff matched the original patch and the full test suite passed again.
+
+## Session 004 published candidate and delivery gate
+
+The owner approved the corrections, explicitly accepted the IR-03 residual risk, and authorized publication to `origin/feat/release-approval`. The program contract and test commit is `1f1cc234ee64a363e6f5198db881db17f13b0185`. The published validation candidate is `479c35b485fd12e4580149a6aed0d9d699447fa7`. Its PR head and remote branch matched. The [candidate CI job](https://github.com/Junwu0615/AI-Driven-SDLC/actions/runs/47291897397/job/144902039273) built synthetic merge revision `4bbb9d95414d59775abf5ea566e3d9201b334808` with SDK 10.0.404, zero build warnings or errors, and 81 passed, zero failed and zero skipped. GitGuardian also succeeded.
+
+AC-14 passed on December 4, 2026 after cloning directly from GitHub with `git clone --no-local --no-checkout --single-branch --branch feat/release-approval` and checking out `479c35b485fd12e4580149a6aed0d9d699447fa7` in detached mode. The checkout started with no build outputs or package cache. The existing Linux SDK was linked at `.dotnet`. The README commands above selected SDK 10.0.404, restored four projects from NuGet.org, built Release with zero warnings and errors, and passed all 81 tests with zero failures and skips. The Development host returned OpenAPI 200, POST 201 with `Location: /releases/6c9f0425-dc5f-4cb7-86b0-6578a42642cb`, and GET 200 with the same Draft DTO and null rejection reason. A second API process returned 404 for that ID. Both listeners closed, the temporary checkout was removed, and the PR whitespace check passed against base `b37c61162eecd8b959cc8a24b7a7dd4464706c47`.
+
+GitHub reported `main` as unprotected, no applicable branch rules or repository rulesets, and no configured required status checks in the branch protection response. PR #1 showed no formal reviews, review requests, or review decision. The owner approved the independent AI review in conversation. Final delivery remains subject to the owner's explicit approval.
+
+The follow-up evidence commit covers documentation only. AC-14 evidence is pinned to `479c35b`; verify that the evidence commit changes only the delivery records and confirm hosted checks for its exact SHA on the [PR checks page](https://github.com/Junwu0615/AI-Driven-SDLC/pull/1/checks). Rerun the full clean checkout procedure if executable, test, workflow, dependency, or setup inputs change.
 
 ## Trace verification procedure
 
