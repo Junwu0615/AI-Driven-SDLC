@@ -15,6 +15,6 @@ Baseline: [approved requirements](../../specs/001-release-approval/requirements.
 | AC-09 | Distinguish unknown IDs | [UnknownReleaseReturnsNotFound](../../tests/ReleaseFlow.Tests/ReleaseHttpTests.cs) | Passed locally |
 | AC-10 | Resolve competing decisions | [ConcurrentDecisionRequestsReturnOneConflict](../../tests/ReleaseFlow.Tests/ReleaseConcurrencyHttpTests.cs) | Passed locally |
 | AC-11 | Publish the HTTP contract | [OpenApiDescribesReleaseOperations](../../tests/ReleaseFlow.Tests/ReleaseOpenApiTests.cs) | Passed locally |
-| AC-12 | Run CI on PRs targeting main | [Inspect authorized PR checks](t10-local-verification.md) | Pending hosted PR run |
+| AC-12 | Run CI on PRs targeting main | [Inspect PR #1 checks](https://github.com/Junwu0615/AI-Driven-SDLC/actions/runs/47277675930) | Passed on GitHub Actions |
 | AC-13 | Trace each criterion | [Compare IDs and resolve evidence](validation-report.md) | Passed locally |
 | AC-14 | Reproduce from a checkout | [Follow README in a fresh candidate checkout](t11-checkout-verification.md) | Passed locally |
