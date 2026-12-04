@@ -1,0 +1,34 @@
+name: ReleaseFlow CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out pull request
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install pinned .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Show selected SDK
+        run: dotnet --version
+
+      - name: Restore packages
+        run: dotnet restore ReleaseFlow.slnx --source https://api.nuget.org/v3/index.json
+
+      - name: Build Release
+        run: dotnet build ReleaseFlow.slnx --configuration Release --no-restore
+
+      - name: Run xUnit tests
+        run: dotnet test ReleaseFlow.slnx --configuration Release --no-build --no-restore

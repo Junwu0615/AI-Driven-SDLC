@@ -5,5 +5,7 @@ This index lists closed ReleaseFlow sessions in sequential order. Session record
 | ID | Session | Milestone at closure | Next action |
 | --- | --- | --- | --- |
 | 001 | [Specification governance](001-specification-governance.md) | Requirements, design, and task plan approved. Local baseline checkpoint recorded. | Start T01 in the [approved task plan](../../../specs/001-release-approval/tasks.md#t01--verify-the-sdk-and-establish-the-solution-baseline) after checking repository state and dependency approvals. |
+| 002 | [Implementation and validation](002-implementation-and-validation.md) | T01–T12 implemented and validated. PR #1 and hosted CI passed. Merge awaits Independent Review. | Session 003 — Independent Review. Verify the PR head, CI and review evidence. |
+| 003 | [Independent Review](003-independent-review.md) | Owner approved both review rounds. PASS WITH FINDINGS. IR-01 through IR-05 remain OPEN at Low severity. | Session 004 — Validation & Delivery. Verify the delivery candidate, record dispositions for all five findings, and update the Validation Report and Traceability Matrix. |
 
 When closing a session, take the next unused three-digit ID, create a record from the [template](TEMPLATE.md), and add its index entry. Preserve earlier records. On resumption, read the latest relevant record and verify its handoff against the current repository, [engineering instructions](../../../AGENTS.md), and approved specifications.

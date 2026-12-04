@@ -1,0 +1,1 @@
+Resume the project according to AGENTS.md and docs/prompts/continue-work.md. Recover the latest session context, verify the repository state, and identify the next executable task. Wait for human approval before implementation.

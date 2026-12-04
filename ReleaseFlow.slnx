@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/ReleaseFlow.Api/ReleaseFlow.Api.csproj" />
+  <Project Path="src/ReleaseFlow.Application/ReleaseFlow.Application.csproj" />
+  <Project Path="src/ReleaseFlow.Domain/ReleaseFlow.Domain.csproj" />
+  <Project Path="tests/ReleaseFlow.Tests/ReleaseFlow.Tests.csproj" />
+</Solution>
