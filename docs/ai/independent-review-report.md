@@ -13,7 +13,7 @@
 | Review verdict | **PASS WITH FINDINGS** |
 | Owner decision | Approved the review result in conversation and authorized the review and session documentation. |
 
-The owner approved PASS WITH FINDINGS after each round. Round one opened IR-01 and IR-02. Round two added IR-03 through IR-05. All five findings remain OPEN at Low severity. The independent AI review found no delivery-blocking implementation defect within the approved prototype scope. This review and the owner's approval of its result do not constitute a formal GitHub approval by a separate human reviewer. The GitHub review list was empty when checked in round one. PR #1 was open and unmerged.
+The owner approved PASS WITH FINDINGS after each round. Round one opened IR-01 and IR-02. Round two added IR-03 through IR-05. All five findings were open at Low severity at Session 003 closure. The independent AI review found no delivery-blocking implementation defect within the approved prototype scope. The GitHub review list was empty when checked in round one. PR #1 was open and unmerged.
 
 The review covered the full six-commit, 38-file PR against the [requirements](../../specs/001-release-approval/requirements.md), [design](../../specs/001-release-approval/design.md), and required tasks T01–T12 in the [approved plan](../../specs/001-release-approval/tasks.md). It examined architecture, domain invariants, concurrency, HTTP behavior, OpenAPI, tests, security, maintainability, and validation evidence. T13 and T14 are optional. The approved specifications matched the baseline. Changes after the Session 002 handoff at `b172c3765db07f28d9883cb8f86e8b2ac205d3bc` were documentation only.
 
@@ -58,7 +58,7 @@ The table records round-one observations. Round two used focused static analysis
 
 The named behavioral checks for AC-01–AC-11 are linked in the [acceptance traceability matrix](../validation/traceability-matrix.md).
 
-## Findings
+## Session 003 findings at closure
 
 | ID | Severity | Status | Observation and follow-up |
 | --- | --- | --- | --- |
@@ -68,8 +68,20 @@ The named behavioral checks for AC-01–AC-11 are linked in the [acceptance trac
 | IR-04 | Low | **OPEN** | **Host isolation has narrower test coverage than the design claim.** Source inspection shows one store per host under the current production singleton registration. The passing isolation test injects a recording repository into the first host and uses default registration for the second. A regression sharing a store between two default hosts could therefore escape this assertion. That configuration change was not exercised. [Registration](../../src/ReleaseFlow.Api/ReleaseApiHost.cs#L11), [fixture override](../../tests/ReleaseFlow.Tests/ReleaseHttpTests.cs#L19), [isolation test](../../tests/ReleaseFlow.Tests/ReleaseHttpTests.cs#L165). |
 | IR-05 | Low | **OPEN** | **The OpenAPI assertion counts paths.** Round one verified the five expected operations and their contracts. The route declarations establish the current method set. The test counts path keys and looks up each expected method, so an extra method under an existing path could escape detection. No extra method was observed or introduced during review. [Route declarations](../../src/ReleaseFlow.Api/ReleaseEndpoints.cs#L13), [OpenAPI assertions](../../tests/ReleaseFlow.Tests/ReleaseOpenApiTests.cs#L17). |
 
+## Findings
+
+The owner approved the Session 004 dispositions. The local corrections await owner review and publication. [Validation evidence](../validation/validation-report.md#session-004-local-correction-verification).
+
+| ID | Severity | Status | Session 004 evidence |
+| --- | --- | --- | --- |
+| IR-01 | Low | **VERIFIED** | The exact published head `52298b0` passed the WSL clean checkout procedure. The Validation Report and Traceability Matrix link that run and preserve the historical T11 evidence. |
+| IR-02 | Low | **FIXED** | Normalized line endings and removed trailing spaces in the two flagged files. The prospective PR diff against the verified base passed `git diff --check`. |
+| IR-03 | Low | **ACCEPTED LIMITATION** | The contract requires a pure synchronous domain operation on the supplied current snapshot. The store checks identity and trusts the caller for snapshot provenance. A direct test reproduced publication of a stale same-ID snapshot after approval. The supported HTTP commands use the current snapshot, and the lifecycle and concurrency tests passed. |
+| IR-04 | Low | **FIXED** | Two default Kestrel hosts in the same process passed the isolation test. Temporarily sharing a repository caused the test to receive 200 where it expected 404. |
+| IR-05 | Low | **FIXED** | The OpenAPI test checks the complete method and path set. Adding a temporary `DELETE /releases/{id}` caused the assertion to fail with that extra operation. |
+
 ## Known limitations and delivery boundary
 
 Storage is process-local and volatile. Decisions are coordinated only within one running instance, and the shared store lock serializes operations across release IDs. Authentication, authorization, and an attributable approval audit trail are outside the approved prototype scope. HTTP race tests verify observable outcomes, while server-side interleaving depends on scheduling.
 
-Session 004 owns validation and delivery follow-up. The findings remain OPEN pending recorded disposition. Any separate human GitHub approval requirement remains a delivery gate to verify. The owner must review these artifacts and explicitly authorize any commit.
+Delivery remains pending. The owner must review the local changes and explicitly authorize any commit. Hosted CI covers the published head. The corrected candidate requires its own hosted checks after publication. Any separate human GitHub approval requirement remains a delivery gate to verify.

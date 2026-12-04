@@ -45,6 +45,44 @@ The [traceability matrix](traceability-matrix.md) identifies the test or procedu
 | AC-13 | All 14 approved IDs have a unique matrix row, a named test or procedure, and a reported outcome. Evidence links and named test methods were checked. |
 | AC-14 | T11 restored four projects, built Release, passed 80 tests, started the API, created a release (201) and retrieved the same DTO (200). |
 
+## Session 004 clean checkout evidence
+
+AC-14 was verified at PR #1 head `52298b0e263f9fe7730ce13e6b338e35aaa8c075` on December 4, 2026. The local HEAD, remote PR head and GitHub check revision matched. The [hosted job](https://github.com/Junwu0615/AI-Driven-SDLC/actions/runs/47287302449/job/144886973527) built synthetic merge revision `372188396b20ae814907c169b0ffdccbeab445ee` with SDK 10.0.404 and passed 80 tests. The clean checkout tested the exact PR head in Ubuntu 24.04 under WSL2.
+
+The successful run started with an independent Git object store, a detached HEAD, empty project-local CLI and NuGet directories, and no `bin` or `obj` outputs. The SDK symlink pointed to the owner-provisioned Linux SDK. The checkout received no working-tree source or build outputs. The principal commands were:
+
+```bash
+git clone --no-local --no-checkout /home/pc/github_backup/AI-Driven-SDLC /tmp/releaseflow-ac14.u7q3mcr6/checkout
+cd /tmp/releaseflow-ac14.u7q3mcr6/checkout
+git checkout --detach 52298b0e263f9fe7730ce13e6b338e35aaa8c075
+ln -s /home/pc/github_backup/AI-Driven-SDLC/.dotnet .dotnet
+bash scripts/dotnet.sh --version
+bash scripts/dotnet.sh restore ReleaseFlow.slnx --source https://api.nuget.org/v3/index.json
+bash scripts/dotnet.sh build ReleaseFlow.slnx --configuration Release --no-restore
+bash scripts/dotnet.sh test ReleaseFlow.slnx --configuration Release --no-build --no-restore
+bash scripts/dotnet.sh run --project src/ReleaseFlow.Api --configuration Release --no-build --no-launch-profile -- --urls http://127.0.0.1:5050 --environment Development
+```
+
+The wrapper reported SDK 10.0.404. Restore completed for all four projects. Release build completed with zero warnings and errors. xUnit reported 80 passed, zero failed and zero skipped. The Development host listened on WSL loopback. After a readiness retry, OpenAPI returned 200. A `curl --include` POST to `/releases` with `{"applicationName":"demo","version":"1.0"}` returned 201 and `Location: /releases/396fdd23-8d0e-4582-8d5e-afe055050543`. GET of that Location returned 200. The JSON bodies matched, including `Draft` status and a null rejection reason. An additional default API process returned 404 for that ID. Both process groups exited successfully and both listeners closed. The temporary clone was removed and the primary worktree remained clean.
+
+The first run also passed the build, tests and smoke assertions, but its final Git check saw the temporary SDK symlink as untracked and the script exited 1. The successful run removed the symlink before the final clean status check and exited 0. The [earlier T11 result](t11-checkout-verification.md) retains its original provenance as an overlaid, uncommitted candidate. NuGet.org and the owner-provisioned SDK were prerequisites for the clean checkout run.
+
+## Session 004 local correction verification
+
+The owner authorized the local corrections on December 4, 2026. The validation clone checked out `52298b0e263f9fe7730ce13e6b338e35aaa8c075` and applied the local Git diff. This run covers the uncommitted code and test changes. The exact-head clean checkout above covers the published revision.
+
+Using the same README commands, SDK 10.0.404 restored four projects from NuGet.org. Release build completed with zero warnings and errors. xUnit reported 81 passed, zero failed and zero skipped before and after fault injection. The Development host returned OpenAPI 200, POST 201 with `Location: /releases/a374180e-8372-4636-9a68-f86d2d8fe1c7`, and matching GET 200 with a Draft snapshot. The listener closed and the clone was removed. The first verification script stopped after the IR-04 assertion failed as expected because `rg` was unavailable in WSL. The successful rerun used `grep` and exited 0.
+
+| Finding | Disposition | Verification |
+| --- | --- | --- |
+| IR-01 | **VERIFIED** | Exact-head results appear in the preceding section and are linked from AC-14. Earlier T11 evidence remains available. |
+| IR-02 | **FIXED** | `git diff --check b37c61162eecd8b959cc8a24b7a7dd4464706c47` exited 0 against the local working tree, which includes the published PR changes and the uncommitted corrections. |
+| IR-03 | **ACCEPTED LIMITATION** | `CallbackContractViolationCanRepublishAnOlderSameIdSnapshot` confirmed that an internal callback can replace an Approved snapshot with an older PendingApproval snapshot of the same ID. The store checks identity. The callback owns provenance. The full suite passed the HTTP lifecycle and concurrency cases that apply domain commands to the current snapshot. |
+| IR-04 | **FIXED** | `SeparateHostsDoNotShareReleaseData` passed with two default hosts in one process. A temporary shared repository produced `Expected: NotFound` and `Actual: OK`. |
+| IR-05 | **FIXED** | `OpenApiDescribesReleaseOperations` passed with the exact five operations. A temporary `DELETE /releases/{id}` produced an unexpected method and path in the collection assertion. |
+
+Both fault injections ran only in the validation clone. After restoration, the clone diff matched the original patch and the full test suite passed again. The local candidate awaits owner review. Hosted CI for a future published correction and any required formal GitHub review remain delivery gates.
+
 ## Trace verification procedure
 
 Extract all acceptance IDs from the approved requirements and compare them with the first column of the matrix and results table. Require exactly one row per ID in each table. Resolve each matrix link relative to the matrix file and confirm each linked test method exists in its target source. Inspect the hosted CI row for the run and observed outcome.
