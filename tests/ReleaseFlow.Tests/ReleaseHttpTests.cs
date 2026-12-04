@@ -164,11 +164,17 @@ public sealed class ReleaseHttpTests : IAsyncLifetime
     [Fact]
     public async Task SeparateHostsDoNotShareReleaseData()
     {
-        var draft = await CreateAsync();
+        await using var firstHost = await KestrelTestHost.StartAsync();
         await using var otherHost = await KestrelTestHost.StartAsync();
-        using var response = await otherHost.Client.GetAsync(PathFor(draft.Id));
+
+        using var created = await firstHost.Client.PostAsJsonAsync("/releases",
+            new { applicationName = "ReleaseFlow", version = "1.0" });
+        var draft = await ReadReleaseAsync(created, HttpStatusCode.Created);
+        var path = PathFor(draft.Id);
+        using var response = await otherHost.Client.GetAsync(path);
         await AssertProblemAsync(response, HttpStatusCode.NotFound, "release_not_found");
-        Assert.Equal(draft, await GetAsync(PathFor(draft.Id)));
+        using var found = await firstHost.Client.GetAsync(path);
+        Assert.Equal(draft, await ReadReleaseAsync(found, HttpStatusCode.OK));
     }
 
     private async Task<ReleaseBody> InStateAsync(string status)

@@ -60,6 +60,19 @@ public sealed class InMemoryReleaseRepositoryTests
         Assert.Null(repository.Find(foreign.Id));
     }
 
+    [Fact]
+    public void CallbackContractViolationCanRepublishAnOlderSameIdSnapshot()
+    {
+        var pending = AddPending();
+        var approved = Snapshot(repository.ApplyTransition(pending.Id, release => release.Approve()));
+        Assert.Equal(ReleaseStatus.Approved, approved.Status);
+
+        // Characterize the current boundary when an internal caller ignores the supplied snapshot.
+        var stale = repository.ApplyTransition(pending.Id, _ => new ReleaseOutcome.Success(pending));
+        Assert.Same(pending, Snapshot(stale));
+        Assert.Same(pending, repository.Find(pending.Id));
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

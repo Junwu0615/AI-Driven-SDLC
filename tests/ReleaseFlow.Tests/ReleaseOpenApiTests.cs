@@ -15,7 +15,23 @@ public sealed class ReleaseOpenApiTests
         Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
         var document = (await response.Content.ReadFromJsonAsync<JsonObject>())!;
         var paths = document["paths"]!.AsObject();
-        Assert.Equal(5, paths.Count);
+        // Path items also contain metadata such as parameters and servers.
+        var httpMethods = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "get", "put", "post", "delete", "options", "head", "patch", "trace", "query"
+        };
+        string[] expectedOperations =
+        [
+            "GET /releases/{id}",
+            "POST /releases",
+            "POST /releases/{id}/approve",
+            "POST /releases/{id}/reject",
+            "POST /releases/{id}/submit"
+        ];
+        var actualOperations = paths.SelectMany(path => path.Value!.AsObject()
+            .Where(entry => httpMethods.Contains(entry.Key))
+            .Select(entry => $"{entry.Key.ToUpperInvariant()} {path.Key}"));
+        Assert.Equal(expectedOperations, actualOperations.Order(StringComparer.Ordinal));
 
         Check("/releases", "post", "CreateRelease", ["applicationName", "version"], "201", "400", "415");
         Check("/releases/{id}", "get", "GetRelease", [], "200", "400", "404");
