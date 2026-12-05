@@ -2,9 +2,9 @@
 
 本專案研究如何將人工決策、AI 代理人執行與自動化檢查結合，產生可供軟體交付決策使用的證據。**ReleaseFlow** 是用來驗證這套工程運作模式的參考應用。
 
-**語言** · [EN](README.md) · ZH\
+**語言** · [EN](README.md) · **ZH**\
 **作者** · [PC](https://github.com/Junwu0615)\
-**架構簡報** · **[ZH PDF](docs/architecture/ai-driven-sdlc-architecture.zh-TW.pdf)** · [EN PDF](docs/architecture/ai-driven-sdlc-architecture.pdf)
+**架構簡報** · [EN PDF](docs/architecture/ai-driven-sdlc-architecture.pdf) · **[ZH PDF](docs/architecture/ai-driven-sdlc-architecture.zh-TW.pdf)**
 
 ## 專案動機與目標
 
@@ -85,6 +85,6 @@ flowchart TD
 
 ## 限制與企業適用性
 
-原型採用單程序內的揮發性儲存。IR-03 記錄一項已接受的限制：內部回呼若違反契約，可能寫回相同 ID 的較舊快照。專案證據涵蓋受測環境中受支援的命令路徑。
+原型採用單程序內的揮發性儲存。IR-03 記錄一項已接受的限制：內部回呼若違反契約，可能寫回相同 ID 的較舊快照。專案證據涵蓋受測環境中受支援的命令路徑。Azure、MCP、持續交付（CD）、微服務及正式環境部署均超出本專案已驗證的範圍。
 
 規格版控、與版本綁定的證據，以及明確記錄剩餘風險的決策，均可沿用至企業開發。持久性儲存、跨執行個體一致性、身分驗證、授權、可歸責的稽核及正式營運都需要另行實作與驗證。專案紀錄未提供生產力或成本的量測基準。 [限制與企業適用性](docs/zh-TW/ai/methodology.md#sec-10)

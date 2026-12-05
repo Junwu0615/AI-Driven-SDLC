@@ -2,9 +2,9 @@
 
 This project studies how human decisions, AI agent execution, and automated checks produce evidence for software delivery. **ReleaseFlow** is the reference application used to exercise that engineering model.
 
-**Language** · EN · [ZH](README.zh-TW.md)\
+**Language** · **EN** · [ZH](README.zh-TW.md)\
 **Author** · [PC](https://github.com/Junwu0615)\
-**Architecture presentation** · [ZH PDF](docs/architecture/ai-driven-sdlc-architecture.zh-TW.pdf) · **[EN PDF](docs/architecture/ai-driven-sdlc-architecture.pdf)**
+**Architecture presentation** · **[EN PDF](docs/architecture/ai-driven-sdlc-architecture.pdf)** · [ZH PDF](docs/architecture/ai-driven-sdlc-architecture.zh-TW.pdf)
 
 ## Project Motivation & Objectives
 
@@ -85,6 +85,6 @@ To run ReleaseFlow locally, start with the [Demo Runbook](docs/demo/README.md#ii
 
 ## Limitations & Enterprise Applicability
 
-The prototype uses volatile storage in one process. IR-03 records an accepted limitation: an internal callback that violates its contract can republish an older snapshot with the same ID. The project evidence covers the supported command paths in the tested environment.
+The prototype uses volatile storage in one process. IR-03 records an accepted limitation: an internal callback that violates its contract can republish an older snapshot with the same ID. The project evidence covers the supported command paths in the tested environment. Azure, MCP, continuous delivery (CD), microservices, and production deployment are outside the verified scope of this project.
 
 Versioned specifications, revision-bound evidence, and explicit decisions about residual risk are practices that can transfer to enterprise work. Durable storage, cross-instance consistency, authentication, authorization, attributable audit, and production operations require separate implementation and verification. The project records contain no measured productivity or cost baseline. [Limitations and enterprise applicability](docs/ai/methodology.md#sec-10)
