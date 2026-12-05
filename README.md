@@ -65,6 +65,8 @@ The owner reviewed the earlier bilingual documentation at `58bb4c0`. The methodo
 
 One ASP.NET Core host exposes five operations: create, retrieve, submit, approve, and reject. The API maps HTTP requests and responses, Application coordinates the use cases, and Domain enforces lifecycle rules in the immutable `Release` aggregate. A process-local repository uses one lock to evaluate supported commands against the current snapshot and publish successful changes. [Approved design](specs/001-release-approval/design.md)
 
+<a name="releaseflow-local-setup"></a>
+
 To run ReleaseFlow locally, start with the [Demo Runbook](docs/demo/README.md#ii-environment-preparation). It covers Windows and WSL setup, the project-local SDK pinned to `10.0.404`, build and test commands, and three runnable scenarios.
 
 ## Repository Structure
