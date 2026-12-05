@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="研究核准規格、AI 代理人執行與驗證如何支援軟體交付決策。">
+    <title>AI-Driven SDLC · 架構與工程運作模式</title>
+    <link rel="canonical" href="https://junwu0615.github.io/AI-Driven-SDLC/zh-TW/">
+    <link rel="alternate" hreflang="en" href="https://junwu0615.github.io/AI-Driven-SDLC/">
+    <link rel="alternate" hreflang="zh-TW" href="https://junwu0615.github.io/AI-Driven-SDLC/zh-TW/">
+    <link rel="alternate" hreflang="x-default" href="https://junwu0615.github.io/AI-Driven-SDLC/">
+    <link rel="stylesheet" href="../assets/css/site.css">
+    <script src="../assets/js/presentation-preview.js" defer></script>
+</head>
+<body id="top">
+    <a class="skip-link" href="#main">跳至主要內容</a>
+    <header class="site-header">
+        <div class="shell header-inner">
+            <a class="wordmark" href="#top">AI-Driven SDLC</a>
+            <nav class="section-nav" aria-label="專案導覽">
+                <a href="#model">工程模式</a>
+                <a href="#walkthrough">AC-08</a>
+                <a href="#evidence">工程證據</a>
+                <a href="#presentations">架構簡報</a>
+                <a href="#docs">文件</a>
+            </nav>
+            <nav class="language-nav" aria-label="語言">
+                <a href="../" lang="en" hreflang="en">English</a>
+                <a href="./" lang="zh-TW" hreflang="zh-TW" aria-current="page">繁中</a>
+            </nav>
+        </div>
+    </header>
+    <main id="main">
+        <section class="hero" aria-labelledby="project-title">
+            <div class="shell hero-grid">
+                <div>
+                    <h1 id="project-title">AI-Driven SDLC</h1>
+                    <p class="hero-subtitle">架構與工程運作模式</p>
+                    <p class="hero-summary">從一項人工核准的發行規則出發，追蹤領域實作、自動化檢查、獨立審查及綁定版本的交付證據。</p>
+                    <div class="hero-actions">
+                        <a class="button button-accent" href="#presentations">架構簡報</a>
+                        <a class="button button-hero" href="#evidence">工程證據</a>
+                    </div>
+                    <p class="author">作者 <a href="https://www.linkedin.com/in/pc-wu-16a1602a7/">PC (Ping-Chun)</a></p>
+                    <p class="source-links hero-links"><a href="https://github.com/Junwu0615">GitHub 個人頁</a><a href="https://github.com/Junwu0615/AI-Driven-SDLC">專案原始碼</a></p>
+                </div>
+                <div>
+                    <ol class="objectives">
+                        <li>
+                            <p><strong>T1</strong> 研究主題</p>
+                            <h2>AI-Driven SDLC</h2>
+                            <p>本專案研究的工程方法。</p>
+                        </li>
+                        <li>
+                            <p><strong>T2</strong> 參考應用</p>
+                            <h2>發行核准流程</h2>
+                            <p>透過 ReleaseFlow 在一個限界上下文中驗證方法。</p>
+                        </li>
+                        <li>
+                            <p><strong>T3</strong> 實作手段</p>
+                            <h2>.NET 技術堆疊</h2>
+                            <p>C#、ASP.NET Core、xUnit、OpenAPI 與 GitHub Actions。</p>
+                        </li>
+                    </ol>
+                    <ul class="method-tags" aria-label="工程方法">
+                        <li>規格驅動（SDD）</li>
+                        <li>領域驅動（DDD）</li>
+                        <li>測試驅動（TDD）</li>
+                        <li>代理式開發</li>
+                        <li>人工治理</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+        <section class="section" id="model" aria-labelledby="model-title">
+            <div class="shell">
+                <header class="section-heading">
+                    <h2 id="model-title">工程運作模式</h2>
+                    <p>人工治理與上下文工程貫穿各階段。測試失敗與審查發現回到工程執行，由業主決定是否接受剩餘風險並授權交付。</p>
+                </header>
+                <div class="model" role="group" aria-label="工程職責與證據流向">
+                    <div class="model-pair">
+                        <div class="plane governance"><h3>人工治理</h3><p>業主分別核准需求、設計及任務，審閱證據並決定工作能否推進。</p></div>
+                        <div class="plane context"><h3>上下文工程</h3><p>透過儲存庫指引、核准規格、決策和工作階段交接，確立範圍與版本。</p></div>
+                    </div>
+                    <div class="plane execution">
+                        <h3>工程執行</h3>
+                        <ol class="methods">
+                            <li><strong>SDD</strong><p>核准規格定義驗收契約。</p></li>
+                            <li><strong>DDD</strong><p>由 Release 聚合執行生命週期規則。</p></li>
+                            <li><strong>TDD</strong><p>以失敗的檢查引導實作，再以通過的檢查驗證行為。</p></li>
+                        </ol>
+                        <p>代理人在核准的任務範圍內起草、實作並驗證。</p>
+                    </div>
+                    <div class="model-pair">
+                        <div class="plane"><h3>品質驗證與審查</h3><p>CI 執行還原、建置與 xUnit。獨立審查評估假設，並將發現交由業主處置。</p></div>
+                        <div class="plane delivery"><h3>交付與證據</h3><p>驗證結果歸屬實際受查的版本。業主驗收與發布決策各有紀錄。</p></div>
+                    </div>
+                    <ul class="model-relationships">
+                        <li>人工治理授權工程執行與交付。</li>
+                        <li>上下文界定執行與審查的範圍。</li>
+                        <li>品質驗證將發現回饋工程執行，剩餘風險由業主決定。</li>
+                        <li>交付保留與驗證版本相連的結果。</li>
+                    </ul>
+                </div>
+                <p class="source-links section-source"><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/zh-TW/ai/methodology.md#fig-02">方法論 · F02</a></p>
+            </div>
+        </section>
+        <section class="section section-white" id="walkthrough" aria-labelledby="case-title">
+            <div class="shell">
+                <header class="section-heading">
+                    <h2 id="case-title">已駁回的發行紀錄再次送審時，會發生什麼事？</h2>
+                    <p>AC-08 追蹤一條終態規則，從核准契約到業主的實測觀察。</p>
+                </header>
+                <ol class="case-steps">
+                    <li>
+                        <h3>核准契約</h3>
+                        <p>Approved 與 Rejected 都是終態。若請求輸入有效但嘗試禁止的轉移，系統須保留原紀錄。</p>
+                        <p class="source-links"><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/723287d18e5de9db9e2235ee9be63c90baa44533/specs/001-release-approval/requirements.md#functional-requirements">核准需求（英文）</a></p>
+                    </li>
+                    <li>
+                        <h3>領域規則與測試</h3>
+                        <p>Release 聚合回傳 InvalidState。TransitionEnforcesLifecycle 涵蓋 12 組狀態與命令配對。InvalidTransitionsReturnConflictAndPreserveSnapshot 涵蓋九組不允許的 HTTP 配對。</p>
+                        <p class="source-links"><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/tests/ReleaseFlow.Tests/ReleaseTransitionTests.cs">領域測試</a><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/tests/ReleaseFlow.Tests/ReleaseHttpTests.cs">HTTP 測試</a></p>
+                    </li>
+                    <li>
+                        <h3>業主驗收</h3>
+                        <p>業主於 ec5c191 對已駁回紀錄再次送審，收到 HTTP 409 invalid_state。後續 GET 傳回原快照與原駁回原因。</p>
+                        <p class="source-links"><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/zh-TW/demo/README.md#iv-scenario-02--駁回與終態保護">展示手冊情境</a></p>
+                    </li>
+                    <li>
+                        <h3>獨立審查</h3>
+                        <p>IR-03 記錄一項已接受的風險。內部回呼若違反契約，可能寫回相同 ID 的較舊快照。</p>
+                        <p class="source-links"><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/docs/ai/independent-review-report.md#findings">IR-03 處置（英文）</a></p>
+                    </li>
+                </ol>
+            </div>
+        </section>
+        <section class="section" id="evidence" aria-labelledby="evidence-title">
+            <div class="shell">
+                <header class="section-heading">
+                    <h2 id="evidence-title">精選工程證據</h2>
+                    <p>各項結果均有其執行或核准基線。</p>
+                </header>
+                <div class="evidence-grid">
+                    <article class="metric">
+                        <p class="metric-number">14/14</p>
+                        <h3>核准準則已建立追溯</h3>
+                        <p class="metric-version">723287d · 矩陣取自 a043256</p>
+                        <p>每項準則都有具名檢查或驗證程序。數字反映追溯映射的完整度。</p>
+                        <p class="source-links"><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/docs/validation/traceability-matrix.md">追溯矩陣（英文）</a></p>
+                    </article>
+                    <article class="metric">
+                        <p class="metric-number">81</p>
+                        <h3>自動化測試通過</h3>
+                        <p class="metric-version">v0.1.0 / a043256</p>
+                        <p>main push 工作記錄 0 失敗、0 跳過。AC-14 全新檢出及 HTTP 冒煙測試歸屬候選版本 479c35b。</p>
+                        <p class="source-links"><a href="https://github.com/Junwu0615/AI-Driven-SDLC/actions/runs/47519152651/job/145671357428">發行目標 CI</a><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/7692cfb0446f375c61e4077bbaebfc5db58d309a/docs/validation/validation-report.md#session-004-published-candidate-and-delivery-gate">AC-14 驗證（英文）</a></p>
+                    </article>
+                    <article class="metric">
+                        <p class="metric-number">20/20</p>
+                        <h3>業務 HTTP 操作符合預期</h3>
+                        <p class="metric-version">ec5c191</p>
+                        <p>業主親自驗證三個展示情境。數字涵蓋業務 HTTP 操作。</p>
+                        <p class="source-links"><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/docs/ai/sessions/006-human-acceptance-and-demo-preparation.md#9-verification-and-evidence">業主驗收（英文）</a></p>
+                    </article>
+                    <article class="metric">
+                        <p class="metric-number">2</p>
+                        <h3>偵測到的注入回歸</h3>
+                        <p class="metric-version">52298b0 + 本機修正</p>
+                        <p>驗證複製庫捕捉到預設主機共用狀態（IR-04）及額外的 OpenAPI 操作（IR-05）。修正納入 1f1cc23。</p>
+                        <p class="source-links"><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/docs/validation/validation-report.md#session-004-local-correction-verification">故障注入紀錄（英文）</a></p>
+                    </article>
+                </div>
+                <p class="content-version">網站內容依循文件基線 <code>0e25cac</code>.</p>
+                <aside class="scope" aria-labelledby="scope-title">
+                    <h3 id="scope-title">原型與證據的適用範圍</h3>
+                    <p>ReleaseFlow 有一個限界上下文及一個核心聚合。儲存位於單一程序內且具揮發性。IR-03 適用於違反契約的內部回呼。持久性、跨執行個體一致性、身分驗證、授權、可歸責稽核及正式營運仍需另行實作與驗證。</p>
+                    <p>企業專案可以沿用規格版控、綁定版本的證據與明確的風險決策。Azure、MCP、持續交付、微服務及正式環境部署均超出已驗證範圍。專案紀錄未提供生產力或成本的量測基準。</p>
+                    <p class="source-links"><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/zh-TW/ai/methodology.md#sec-10">方法論的限制與企業適用性</a></p>
+                </aside>
+            </div>
+        </section>
+        <section class="section section-white" id="presentations" aria-labelledby="presentation-title">
+            <div class="shell">
+                <header class="section-heading">
+                    <h2 id="presentation-title">架構簡報</h2>
+                    <p>12 頁簡報涵蓋工程運作模式、AC-08 案例，以及交付證據的版本來源。</p>
+                </header>
+                <div class="deck-grid">
+                    <article class="deck-card">
+                        <p class="deck-language" lang="zh-TW">繁體中文</p>
+                        <h3 lang="zh-TW">架構與工程運作模式</h3>
+                        <p class="deck-version">12 頁 · 文件版本 <code>f060b59</code></p>
+                        <div class="deck-actions">
+                            <a class="button button-primary" href="../presentations/ai-driven-sdlc-architecture.zh-TW.pdf" hreflang="zh-TW" data-pdf-link>開啟 PDF</a>
+                            <button class="button button-outline preview-control" type="button" data-pdf-preview data-preview-title="繁體中文 · 架構與工程運作模式 · PDF" aria-expanded="false" aria-controls="pdf-preview" hidden>頁內預覽</button>
+                        </div>
+                        <p class="source-links"><a href="../presentations/ai-driven-sdlc-architecture.zh-TW.pdf" hreflang="zh-TW" download>下載 PDF</a><a href="../presentations/ai-driven-sdlc-architecture.zh-TW.pptx" hreflang="zh-TW" download>下載 PPTX</a></p>
+                    </article>
+                    <article class="deck-card">
+                        <p class="deck-language" lang="en">English</p>
+                        <h3 lang="en">Architecture &amp; Engineering Operating Model</h3>
+                        <p class="deck-version">12 頁 · 文件版本 <code>f060b59</code></p>
+                        <div class="deck-actions">
+                            <a class="button button-primary" href="../presentations/ai-driven-sdlc-architecture.pdf" hreflang="en" data-pdf-link>開啟 PDF</a>
+                            <button class="button button-outline preview-control" type="button" data-pdf-preview data-preview-title="English · Architecture &amp; Engineering Operating Model · PDF" aria-expanded="false" aria-controls="pdf-preview" hidden>頁內預覽</button>
+                        </div>
+                        <p class="source-links"><a href="../presentations/ai-driven-sdlc-architecture.pdf" hreflang="en" download>下載 PDF</a><a href="../presentations/ai-driven-sdlc-architecture.pptx" hreflang="en" download>下載 PPTX</a></p>
+                    </article>
+                </div>
+                <div class="pdf-panel" id="pdf-preview" hidden></div>
+            </div>
+        </section>
+        <section class="section" id="docs" aria-labelledby="docs-title">
+            <div class="shell">
+                <header class="section-heading"><h2 id="docs-title">文件與儲存庫</h2></header>
+                <div class="document-grid">
+                    <div>
+                        <h3>研究工程方法</h3>
+                        <ul>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/README.zh-TW.md">繁體中文 README</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/README.md">English README</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/zh-TW/ai/methodology.md">繁體中文方法論</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/ai/methodology.md">English methodology</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/ai/workflow.md">工程流程（英文）</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>查核交付</h3>
+                        <ul>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/723287d18e5de9db9e2235ee9be63c90baa44533/specs/001-release-approval/requirements.md">核准需求（英文）</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/723287d18e5de9db9e2235ee9be63c90baa44533/specs/001-release-approval/design.md">核准設計（英文）</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/723287d18e5de9db9e2235ee9be63c90baa44533/specs/001-release-approval/tasks.md">核准任務計畫（英文）</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/validation/validation-report.md">驗證報告（英文）</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/validation/traceability-matrix.md">追溯矩陣（英文）</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/ai/independent-review-report.md">獨立審查（英文）</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/ai/retrospective-report.md">工程回顧（英文）</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>重演示範</h3>
+                        <ul>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/zh-TW/demo/README.md">繁體中文展示手冊</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/demo/README.md">English demo runbook</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC">GitHub 儲存庫</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/releases/tag/v0.1.0">正式發行 · v0.1.0</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="shell footer-inner">
+            <p>AI-Driven SDLC · PC (Ping-Chun)</p>
+            <!-- Add the portfolio link after the parent site is verified. -->
+            <a href="#top">回到頁首</a>
+        </div>
+    </footer>
+</body>
+</html>

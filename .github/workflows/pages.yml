@@ -1,0 +1,54 @@
+name: Publish AI-Driven SDLC Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      approved_sha:
+        description: Full commit SHA approved for publication
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Verify the approved revision
+        env:
+          APPROVED_SHA: ${{ inputs.approved_sha }}
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main || ! "$APPROVED_SHA" =~ ^[0-9a-f]{40}$ || "$APPROVED_SHA" != "$GITHUB_SHA" ]]; then
+            printf '%s\n' 'Select main and enter the full approved SHA for this run.' >&2
+            exit 1
+          fi
+      - name: Check out the approved revision
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Assemble the site
+        run: bash scripts/build-pages.sh "$RUNNER_TEMP/pages-site"
+      - name: Upload the Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/pages-site
+  deploy:
+    runs-on: ubuntu-24.04
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@v4
