@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How approved specifications, AI agent execution, and verification inform a software delivery decision.">
+    <title>AI-Driven SDLC · Architecture &amp; Engineering Operating Model</title>
+    <link rel="canonical" href="https://junwu0615.github.io/AI-Driven-SDLC/">
+    <link rel="alternate" hreflang="en" href="https://junwu0615.github.io/AI-Driven-SDLC/">
+    <link rel="alternate" hreflang="zh-TW" href="https://junwu0615.github.io/AI-Driven-SDLC/zh-TW/">
+    <link rel="alternate" hreflang="x-default" href="https://junwu0615.github.io/AI-Driven-SDLC/">
+    <link rel="stylesheet" href="./assets/css/site.css">
+    <script src="./assets/js/presentation-preview.js" defer></script>
+</head>
+<body id="top">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+        <div class="shell header-inner">
+            <a class="wordmark" href="#top">AI-Driven SDLC</a>
+            <nav class="section-nav" aria-label="Project navigation">
+                <a href="#model">Engineering model</a>
+                <a href="#walkthrough">AC-08</a>
+                <a href="#evidence">Evidence</a>
+                <a href="#presentations">Presentation</a>
+                <a href="#docs">Documents</a>
+            </nav>
+            <nav class="language-nav" aria-label="Language">
+                <a href="./" lang="en" hreflang="en" aria-current="page">EN</a>
+                <a href="./zh-TW/" lang="zh-TW" hreflang="zh-TW">ZH</a>
+            </nav>
+        </div>
+    </header>
+    <main id="main">
+        <section class="hero" aria-labelledby="project-title">
+            <div class="shell hero-grid">
+                <div>
+                    <h1 id="project-title">AI-Driven SDLC</h1>
+                    <p class="hero-subtitle">Architecture &amp; Engineering Operating Model</p>
+                    <p class="hero-summary">Follow one release approval rule from an owner decision to domain code, automated checks, independent review, and versioned delivery evidence.</p>
+                    <div class="hero-actions">
+                        <a class="button button-accent" href="#presentations">Presentation</a>
+                        <a class="button button-hero" href="#evidence">Evidence</a>
+                    </div>
+                    <p class="author">Author <a href="https://www.linkedin.com/in/pc-wu-16a1602a7/">PC (Ping-Chun)</a></p>
+                    <p class="source-links hero-links"><a href="https://github.com/Junwu0615">GitHub profile</a><a href="https://github.com/Junwu0615/AI-Driven-SDLC">Repository source</a></p>
+                </div>
+                <div>
+                    <ol class="objectives">
+                        <li>
+                            <p><strong>T1</strong> Research</p>
+                            <h2>AI-Driven SDLC</h2>
+                            <p>The engineering method under study.</p>
+                        </li>
+                        <li>
+                            <p><strong>T2</strong> Reference application</p>
+                            <h2>Release Approval Workflow</h2>
+                            <p>ReleaseFlow exercises the method in one bounded context.</p>
+                        </li>
+                        <li>
+                            <p><strong>T3</strong> Implementation</p>
+                            <h2>.NET technology stack</h2>
+                            <p>C#, ASP.NET Core, xUnit, OpenAPI, and GitHub Actions.</p>
+                        </li>
+                    </ol>
+                    <ul class="method-tags" aria-label="Engineering methods">
+                        <li>SDD</li>
+                        <li>DDD</li>
+                        <li>TDD</li>
+                        <li>Agentic Coding</li>
+                        <li>Human Governance</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+        <section class="section" id="model" aria-labelledby="model-title">
+            <div class="shell">
+                <header class="section-heading">
+                    <h2 id="model-title">Engineering operating model</h2>
+                    <p>Human governance and context engineering guide the work across stages. Test failures and review findings return to engineering. The owner decides whether to accept residual risk and authorize delivery.</p>
+                </header>
+                <div class="model" role="group" aria-label="Engineering responsibilities and the flow of evidence">
+                    <div class="model-pair">
+                        <div class="plane governance"><h3>Human Governance</h3><p>The owner approves Requirements, Design, and Tasks separately, reviews evidence, and decides whether work may proceed.</p></div>
+                        <div class="plane context"><h3>Context Engineering</h3><p>Repository instructions, approved specifications, decisions, and session handoffs establish scope and revision.</p></div>
+                    </div>
+                    <div class="plane execution">
+                        <h3>Engineering Execution</h3>
+                        <ol class="methods">
+                            <li><strong>SDD</strong><p>The approved specification defines the acceptance contract.</p></li>
+                            <li><strong>DDD</strong><p>The Release aggregate enforces lifecycle rules.</p></li>
+                            <li><strong>TDD</strong><p>Failing checks guide implementation. Passing checks verify behavior.</p></li>
+                        </ol>
+                        <p>Agentic coding supports drafting, implementation, and verification within approved tasks.</p>
+                    </div>
+                    <div class="model-pair">
+                        <div class="plane"><h3>Quality Assurance &amp; Review</h3><p>CI restores, builds, and runs xUnit. Independent review evaluates assumptions and returns findings for owner disposition.</p></div>
+                        <div class="plane delivery"><h3>Delivery &amp; Evidence</h3><p>Verification follows the checked revision. The owner’s acceptance and publication decisions retain their own records.</p></div>
+                    </div>
+                    <ul class="model-relationships">
+                        <li>Governance authorizes execution and delivery.</li>
+                        <li>Context establishes execution and review scope.</li>
+                        <li>Assurance returns findings to engineering and residual risk to the owner.</li>
+                        <li>Delivery retains verification tied to the revision.</li>
+                    </ul>
+                </div>
+                <p class="source-links section-source"><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/ai/methodology.md#fig-02">Methodology · F02</a></p>
+            </div>
+        </section>
+        <section class="section section-white" id="walkthrough" aria-labelledby="case-title">
+            <div class="shell">
+                <header class="section-heading">
+                    <h2 id="case-title">What happens if a rejected release is submitted again?</h2>
+                    <p>AC-08 follows one terminal-state rule from the approved contract to the owner’s observation.</p>
+                </header>
+                <ol class="case-steps">
+                    <li>
+                        <h3>Approved contract</h3>
+                        <p>Approved and Rejected are terminal. An otherwise valid request that attempts a forbidden transition must preserve the current record.</p>
+                        <p class="source-links"><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/723287d18e5de9db9e2235ee9be63c90baa44533/specs/001-release-approval/requirements.md#functional-requirements">Approved requirements</a></p>
+                    </li>
+                    <li>
+                        <h3>Domain and tests</h3>
+                        <p>The Release aggregate returns InvalidState. TransitionEnforcesLifecycle covers 12 state and command pairs. InvalidTransitionsReturnConflictAndPreserveSnapshot covers the nine forbidden HTTP pairs.</p>
+                        <p class="source-links"><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/tests/ReleaseFlow.Tests/ReleaseTransitionTests.cs">Domain test</a><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/tests/ReleaseFlow.Tests/ReleaseHttpTests.cs">HTTP test</a></p>
+                    </li>
+                    <li>
+                        <h3>Owner acceptance</h3>
+                        <p>At ec5c191, resubmitting a rejected release returned HTTP 409 invalid_state. A follow-up GET returned the original snapshot and rejection reason.</p>
+                        <p class="source-links"><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/demo/README.md#iv-scenario-02--rejection--terminal-state-protection">Runbook scenario</a></p>
+                    </li>
+                    <li>
+                        <h3>Independent review</h3>
+                        <p>IR-03 records the accepted risk that an internal callback violating its contract can republish an older snapshot with the same ID.</p>
+                        <p class="source-links"><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/docs/ai/independent-review-report.md#findings">IR-03 disposition</a></p>
+                    </li>
+                </ol>
+            </div>
+        </section>
+        <section class="section" id="evidence" aria-labelledby="evidence-title">
+            <div class="shell">
+                <header class="section-heading">
+                    <h2 id="evidence-title">Selected engineering evidence</h2>
+                    <p>Each result has its own execution or approval baseline.</p>
+                </header>
+                <div class="evidence-grid">
+                    <article class="metric">
+                        <p class="metric-number">14/14</p>
+                        <h3>Approved criteria mapped</h3>
+                        <p class="metric-version">723287d · matrix at a043256</p>
+                        <p>Each criterion has a named check or verification procedure. The count measures traceability coverage.</p>
+                        <p class="source-links"><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/docs/validation/traceability-matrix.md">Traceability matrix</a></p>
+                    </article>
+                    <article class="metric">
+                        <p class="metric-number">81</p>
+                        <h3>Automated tests passed</h3>
+                        <p class="metric-version">v0.1.0 / a043256</p>
+                        <p>The main-push job recorded 0 failures and 0 skips. The AC-14 clean checkout and HTTP smoke test belong to candidate 479c35b.</p>
+                        <p class="source-links"><a href="https://github.com/Junwu0615/AI-Driven-SDLC/actions/runs/47519152651/job/145671357428">Release-target CI</a><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/7692cfb0446f375c61e4077bbaebfc5db58d309a/docs/validation/validation-report.md#session-004-published-candidate-and-delivery-gate">AC-14 validation</a></p>
+                    </article>
+                    <article class="metric">
+                        <p class="metric-number">20/20</p>
+                        <h3>Business HTTP operations matched</h3>
+                        <p class="metric-version">ec5c191</p>
+                        <p>The owner verified three demo scenarios. The count covers business HTTP operations.</p>
+                        <p class="source-links"><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/docs/ai/sessions/006-human-acceptance-and-demo-preparation.md#9-verification-and-evidence">Owner acceptance</a></p>
+                    </article>
+                    <article class="metric">
+                        <p class="metric-number">2</p>
+                        <h3>Injected regressions detected</h3>
+                        <p class="metric-version">52298b0 + local corrections</p>
+                        <p>A validation clone caught shared state across default hosts (IR-04) and an extra OpenAPI operation (IR-05). The fixes are in 1f1cc23.</p>
+                        <p class="source-links"><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/docs/validation/validation-report.md#session-004-local-correction-verification">Fault injection record</a></p>
+                    </article>
+                </div>
+                <p class="content-version">Website content follows the documentation baseline <code>0e25cac</code>.</p>
+                <aside class="scope" aria-labelledby="scope-title">
+                    <h3 id="scope-title">Prototype and evidence boundaries</h3>
+                    <p>ReleaseFlow has one bounded context and one core aggregate. Storage is volatile and process-local. IR-03 applies to internal callbacks that violate their contract. Durability, cross-instance consistency, identity, authorization, attributable audit, and production operations require separate implementation and verification.</p>
+                    <p>Versioned specifications, revision-bound evidence, and explicit risk decisions are practices that can transfer to enterprise work. Azure, MCP, continuous delivery, microservices, and production deployment are outside the verified scope. The project records contain no measured productivity or cost baseline.</p>
+                    <p class="source-links"><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/ai/methodology.md#sec-10">Methodology limitations and enterprise applicability</a></p>
+                </aside>
+            </div>
+        </section>
+        <section class="section section-white" id="presentations" aria-labelledby="presentation-title">
+            <div class="shell">
+                <header class="section-heading">
+                    <h2 id="presentation-title">Architecture presentation</h2>
+                    <p>The 12-slide presentation covers the operating model, the AC-08 walkthrough, and the provenance of the delivery evidence.</p>
+                </header>
+                <div class="deck-grid">
+                    <article class="deck-card">
+                        <p class="deck-language" lang="en">EN</p>
+                        <h3 lang="en">Architecture &amp; Engineering Operating Model</h3>
+                        <p class="deck-version">12 slides · document revision <code>f060b59</code></p>
+                        <div class="deck-actions">
+                            <a class="button button-primary" href="./presentations/ai-driven-sdlc-architecture.pdf" hreflang="en" data-pdf-link>Open PDF</a>
+                            <button class="button button-outline preview-control" type="button" data-pdf-preview data-preview-title="EN · Architecture &amp; Engineering Operating Model · PDF" aria-expanded="false" aria-controls="pdf-preview" hidden>Inline preview</button>
+                        </div>
+                        <p class="source-links"><a href="./presentations/ai-driven-sdlc-architecture.pdf" hreflang="en" download>Download PDF</a><a href="./presentations/ai-driven-sdlc-architecture.pptx" hreflang="en" download>Download PPTX</a></p>
+                    </article>
+                    <article class="deck-card">
+                        <p class="deck-language" lang="zh-TW">ZH</p>
+                        <h3 lang="zh-TW">架構與工程運作模式</h3>
+                        <p class="deck-version">12 slides · document revision <code>f060b59</code></p>
+                        <div class="deck-actions">
+                            <a class="button button-primary" href="./presentations/ai-driven-sdlc-architecture.zh-TW.pdf" hreflang="zh-TW" data-pdf-link>Open PDF</a>
+                            <button class="button button-outline preview-control" type="button" data-pdf-preview data-preview-title="ZH · 架構與工程運作模式 · PDF" aria-expanded="false" aria-controls="pdf-preview" hidden>Inline preview</button>
+                        </div>
+                        <p class="source-links"><a href="./presentations/ai-driven-sdlc-architecture.zh-TW.pdf" hreflang="zh-TW" download>Download PDF</a><a href="./presentations/ai-driven-sdlc-architecture.zh-TW.pptx" hreflang="zh-TW" download>Download PPTX</a></p>
+                    </article>
+                </div>
+                <div class="pdf-panel" id="pdf-preview" hidden></div>
+            </div>
+        </section>
+        <section class="section" id="docs" aria-labelledby="docs-title">
+            <div class="shell">
+                <header class="section-heading"><h2 id="docs-title">Documentation &amp; repository</h2></header>
+                <div class="document-grid">
+                    <div>
+                        <h3>Study the method</h3>
+                        <ul>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/README.md">EN README</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/README.zh-TW.md">ZH README</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/ai/methodology.md">EN methodology</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/zh-TW/ai/methodology.md">ZH methodology</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/ai/workflow.md">Engineering workflow</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>Audit delivery</h3>
+                        <ul>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/723287d18e5de9db9e2235ee9be63c90baa44533/specs/001-release-approval/requirements.md">Approved requirements</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/723287d18e5de9db9e2235ee9be63c90baa44533/specs/001-release-approval/design.md">Approved design</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/723287d18e5de9db9e2235ee9be63c90baa44533/specs/001-release-approval/tasks.md">Approved task plan</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/validation/validation-report.md">Validation report</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/validation/traceability-matrix.md">Traceability matrix</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/ai/independent-review-report.md">Independent review</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/ai/retrospective-report.md">Engineering retrospective</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>Run the demo</h3>
+                        <ul>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/demo/README.md">EN Demo Runbook</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/blob/main/docs/zh-TW/demo/README.md">ZH Demo Runbook</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC">GitHub repository</a></li>
+                            <li><a href="https://github.com/Junwu0615/AI-Driven-SDLC/releases/tag/v0.1.0">Official release · v0.1.0</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="shell footer-inner">
+            <p>AI-Driven SDLC · PC (Ping-Chun)</p>
+            <!-- Add the portfolio link after the parent site is verified. -->
+            <a href="#top">Back to top</a>
+        </div>
+    </footer>
+</body>
+</html>

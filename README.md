@@ -1,59 +1,92 @@
-# AI-Driven-SDLC
+# AI-Driven SDLC
 
-[ZH README](README.zh-TW.md) · [EN Demo Runbook](docs/demo/README.md)
+This project studies how human decisions, AI agent execution, and automated checks produce evidence for software delivery. **ReleaseFlow** is the reference application used to exercise that engineering model.
 
-A reference implementation of AI-driven software engineering integrating Spec-Driven Development, Domain-Driven Design, Test-Driven Development, and agentic coding with human governance and automated validation.
+**Language** · **EN** · [ZH](README.zh-TW.md)\
+**Author** · [PC](https://github.com/Junwu0615)\
+**Architecture presentation** · **[EN PDF](docs/architecture/ai-driven-sdlc-architecture.pdf)** · [ZH PDF](docs/architecture/ai-driven-sdlc-architecture.zh-TW.pdf)
 
+## Project Motivation & Objectives
 
-## ReleaseFlow local setup
+A small release approval workflow makes it possible to follow one business rule from an owner decision through implementation, testing, review, and delivery.
 
-ReleaseFlow is a .NET 10 API for creating, retrieving, submitting, approving, and rejecting releases. It stores records in memory for the lifetime of the API process and requires no external service.
+- **T1 · AI-Driven SDLC.** Study how approved specifications, bounded agent execution, and revision-specific evidence support delivery decisions.
+- **T2 · Release Approval Workflow.** Exercise the method through ReleaseFlow, a reference application with one bounded context and one core aggregate.
+- **T3 · .NET Technology Stack.** Implement and verify the workflow with C#, .NET 10, ASP.NET Core, xUnit, OpenAPI, and GitHub Actions.
 
-### Prerequisites
+## AI-Driven SDLC Architecture
 
-- On Windows, use WSL2 with Ubuntu 24.04. Run the commands below from the checkout root inside WSL.
-- Ask the project owner to provision the Linux .NET SDK **10.0.404** at `.dotnet/` in the checkout. `global.json` pins that exact version. The wrapper uses the project-local SDK, CLI home, and NuGet package directory.
-- Allow access to NuGet.org for package restore. The HTTP examples use `curl`.
+Governance and context carry across the lifecycle. Test failures and review findings feed back into engineering, and the owner decides whether to accept residual risk and authorize progression.
 
-From Windows PowerShell, enter the existing checkout with the following command. Adjust the path for a different checkout.
+```mermaid
+flowchart TD
+    G["Human governance<br/>Approval and risk decisions"]
+    C["Context engineering<br/>Instructions, specs, decisions, handoffs"]
+    E["Engineering execution<br/>SDD, DDD, TDD, and agentic coding"]
+    Q["Assurance<br/>Automated quality gates and independent review"]
+    D["Delivery and evidence<br/>Revision, human acceptance, release"]
 
-```powershell
-wsl -d Ubuntu-24.04 --cd /home/pc/github_backup/AI-Driven-SDLC
+    G -->|authorizes| E
+    C -->|supplies context| E
+    C -->|establishes scope| Q
+    E -->|candidate and checks| Q
+    Q -.->|failures and findings| E
+    Q -.->|residual risk| G
+    G -->|accepts and authorizes| D
+    Q -->|results tied to a SHA| D
 ```
 
-If the Codex sandbox denies a WSL command, approve that invocation through the permission prompt described in [AGENTS.md](AGENTS.md).
+## Engineering Methodology
 
-### Restore, build, and test
+- **Human Governance and Context Engineering.** The owner approves Requirements, Design, and Tasks at separate gates. The agent uses repository instructions, approved specifications, decisions, and session records to recover context, then checks the current revision before resuming work.
+- **SDD, DDD, and TDD.** Specification-Driven Development defines the acceptance contract. Domain-Driven Design puts the lifecycle rules in the `Release` aggregate. Test-Driven Development uses failing checks to guide implementation and passing checks to verify the resulting behavior.
+- **Agentic Coding and Automated Quality Gates.** Codex drafts, implements, and verifies approved work. GitHub Actions runs restore, Release build, and xUnit. A separate Codex review examines assumptions and raises findings for owner disposition. In Session 002, a missing independent review record stopped a conditional merge. [Engineering workflow](docs/ai/workflow.md) · [Decision log](docs/ai/decision-log.md) · [Independent review](docs/ai/independent-review-report.md)
 
-```bash
-bash scripts/dotnet.sh --version
-bash scripts/dotnet.sh restore ReleaseFlow.slnx --source https://api.nuget.org/v3/index.json
-bash scripts/dotnet.sh build ReleaseFlow.slnx --configuration Release --no-restore
-bash scripts/dotnet.sh test ReleaseFlow.slnx --configuration Release --no-build --no-restore
-```
+## AC-08 End-to-End Walkthrough
 
-### Start the API and check it locally
+**What happens when a rejected release is submitted again?**
 
-```bash
-bash scripts/dotnet.sh run --project src/ReleaseFlow.Api --configuration Release --no-build --no-launch-profile -- --urls http://127.0.0.1:5050 --environment Development
-```
+1. **Approved contract.** The owner confirmed that `Approved` and `Rejected` are terminal. AC-08 requires forbidden transitions with otherwise valid input to preserve the existing record. [Requirements](specs/001-release-approval/requirements.md#functional-requirements)
+2. **Domain and tests.** `Release` returns `InvalidState` for the forbidden transition. `TransitionEnforcesLifecycle` tests the state and command combinations. `InvalidTransitionsReturnConflictAndPreserveSnapshot` checks the HTTP mapping and unchanged snapshot. [Aggregate](src/ReleaseFlow.Domain/Release.cs) · [Domain tests](tests/ReleaseFlow.Tests/ReleaseTransitionTests.cs) · [HTTP tests](tests/ReleaseFlow.Tests/ReleaseHttpTests.cs)
+3. **Observed outcome.** At `ec5c191`, the owner resubmitted a `Rejected` release and observed HTTP `409` with `invalid_state`. A subsequent GET returned the same snapshot, including the original rejection reason. Independent review separately identified the IR-03 boundary for internal repository callers. [Demo scenario](docs/demo/README.md#iv-scenario-02--rejection--terminal-state-protection) · [IR-03 disposition](docs/ai/independent-review-report.md#findings)
 
-In a second WSL terminal, create a release.
+## Selected Engineering Evidence
 
-```bash
-curl --include --max-time 10 http://127.0.0.1:5050/releases \
-  --header 'Content-Type: application/json' \
-  --data '{"applicationName":"demo","version":"1.0"}'
-```
+| Evidence | Observed result and scope |
+| --- | --- |
+| Specification traceability | **14/14** approved criteria map to named checks or verification procedures. The specification baseline is `723287d`, and the linked matrix is pinned to the release revision `a043256`. [Traceability matrix](https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/docs/validation/traceability-matrix.md) |
+| Automated verification | **81 passed, 0 failed, 0 skipped** in the main-push CI job that checked out `a043256`, the `v0.1.0` source target. The AC-14 clean-checkout and HTTP smoke evidence belongs to candidate `479c35b`. [Release-target CI](https://github.com/Junwu0615/AI-Driven-SDLC/actions/runs/47519152651/job/145671357428) · [AC-14 record](https://github.com/Junwu0615/AI-Driven-SDLC/blob/7692cfb0446f375c61e4077bbaebfc5db58d309a/docs/validation/validation-report.md#session-004-published-candidate-and-delivery-gate) |
+| Human acceptance | **20/20** business HTTP operations matched expectations in the owner-run demo at `ec5c191`. The owner approved acceptance for that revision. [Session 006 acceptance evidence](https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/docs/ai/sessions/006-human-acceptance-and-demo-preparation.md#9-verification-and-evidence) |
+| Fault injection detection | **2** targeted faults were detected in a validation clone at `52298b0` with local corrections applied. The strengthened assertions caught shared state across default hosts (IR-04) and an extra OpenAPI operation (IR-05). The corrections were committed at `1f1cc23`. [Fault injection record](https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/docs/validation/validation-report.md#session-004-local-correction-verification) |
 
-Expect `201 Created`, a `Location` header with the new release path, and a JSON body with status `Draft`. Use the path from that header, replacing `<id>` with its actual UUID.
+The owner reviewed the earlier bilingual documentation at `58bb4c0`. The methodology and presentations belong to the later documentation baseline at `f060b59`. Runtime results and owner acceptance retain the execution revisions above. [Evidence registry](docs/ai/methodology.md#evidence-register) · [Published v0.1.0 release](https://github.com/Junwu0615/AI-Driven-SDLC/releases/tag/v0.1.0)
 
-```bash
-curl --include --max-time 10 'http://127.0.0.1:5050/releases/<id>'
-```
+## ReleaseFlow Reference Implementation
 
-Expect `200 OK` and the same release snapshot. The Development host also serves the [OpenAPI document](http://127.0.0.1:5050/openapi/v1.json). Press Ctrl+C in the API terminal to stop it.
+One ASP.NET Core host exposes five operations: create, retrieve, submit, approve, and reject. The API maps HTTP requests and responses, Application coordinates the use cases, and Domain enforces lifecycle rules in the immutable `Release` aggregate. A process-local repository uses one lock to evaluate supported commands against the current snapshot and publish successful changes. [Approved design](specs/001-release-approval/design.md)
 
-## Demo and verification evidence
+<a name="releaseflow-local-setup"></a>
 
-The bilingual runbook includes three repeatable scenarios and the owner's observations from `2026-12-05` at `ec5c191`. The 20 business HTTP operations matched expectations. The owner formally approved human acceptance for `ec5c191`. [Demo runbook](docs/demo/README.md) · [Traceability matrix](docs/validation/traceability-matrix.md) · [Validation report](docs/validation/validation-report.md) · [v0.1.0 draft release notes](docs/release-notes/v0.1.0.md)
+To run ReleaseFlow locally, start with the [Demo Runbook](docs/demo/README.md#ii-environment-preparation). It covers Windows and WSL setup, the project-local SDK pinned to `10.0.404`, build and test commands, and three runnable scenarios.
+
+## Repository Structure
+
+| Path | Role |
+| --- | --- |
+| [`specs/`](specs/) | Approved requirements, design, and task plan |
+| [`docs/`](docs/) | Methodology, architecture presentations, runbooks, and evidence |
+| [`src/`](src/) | Domain, Application, and API projects, with the repository adapter in the API project |
+| [`tests/`](tests/) | xUnit domain, application, repository, HTTP, and OpenAPI checks |
+| [`scripts/dotnet.sh`](scripts/dotnet.sh) · [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Project-local SDK wrapper and hosted CI workflow |
+
+## Documentation & Evidence Navigation
+
+- **Study the engineering model.** [English Methodology](docs/ai/methodology.md) is canonical. [繁中 Methodology](docs/zh-TW/ai/methodology.md) follows it.
+- **Audit the delivery.** Start from the [traceability matrix](docs/validation/traceability-matrix.md), then follow the [validation report](docs/validation/validation-report.md), [session archive](docs/ai/sessions/README.md), and [engineering retrospective](docs/ai/retrospective-report.md).
+- **Run the demo or inspect the release.** [English Runbook](docs/demo/README.md) · [繁中 Runbook](docs/zh-TW/demo/README.md) · [Published v0.1.0 release](https://github.com/Junwu0615/AI-Driven-SDLC/releases/tag/v0.1.0) · [Historical pre-publication draft](docs/release-notes/v0.1.0.md)
+
+## Limitations & Enterprise Applicability
+
+The prototype uses volatile storage in one process. IR-03 records an accepted limitation: an internal callback that violates its contract can republish an older snapshot with the same ID. The project evidence covers the supported command paths in the tested environment. Azure, MCP, continuous delivery (CD), microservices, and production deployment are outside the verified scope of this project.
+
+Versioned specifications, revision-bound evidence, and explicit decisions about residual risk are practices that can transfer to enterprise work. Durable storage, cross-instance consistency, authentication, authorization, attributable audit, and production operations require separate implementation and verification. The project records contain no measured productivity or cost baseline. [Limitations and enterprise applicability](docs/ai/methodology.md#sec-10)
