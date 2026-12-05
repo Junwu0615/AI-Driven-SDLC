@@ -56,4 +56,4 @@ Expect `200 OK` and the same release snapshot. The Development host also serves 
 
 ## Demo and verification evidence
 
-Use `ec5c191` for human acceptance. The runbook includes three scenarios, fields for the owner's observations, and links to the API contract and historical CI evidence. [Demo runbook](docs/demo/README.md) · [Traceability matrix](docs/validation/traceability-matrix.md) · [Validation report](docs/validation/validation-report.md) · [v0.1.0 draft release notes](docs/release-notes/v0.1.0.md)
+The bilingual runbook includes three repeatable scenarios and the owner's observations from `2026-12-05` at `ec5c191`. The 20 business HTTP operations matched expectations. Final human acceptance is pending owner approval. [Demo runbook](docs/demo/README.md) · [Traceability matrix](docs/validation/traceability-matrix.md) · [Validation report](docs/validation/validation-report.md) · [v0.1.0 draft release notes](docs/release-notes/v0.1.0.md)
