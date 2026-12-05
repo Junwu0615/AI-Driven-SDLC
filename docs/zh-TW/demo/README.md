@@ -540,9 +540,9 @@ curl --silent --show-error --max-time 3 "$base/openapi/v1.json"
 | OpenAPI Version | 3.1.1 |
 | OpenAPI Operations | 5/5 |
 | 停止後的 API 連線 | curl error 7 — connection failed |
-| Human Acceptance | Pending Owner Approval |
+| Human Acceptance | 業主已正式核准 `ec5c191` |
 
-後續事項：業主審查後定稿人工驗收證據與發行文件。
+發行交付仍待業主授權。見 [Session 006 歸檔](../../ai/sessions/006-human-acceptance-and-demo-preparation.md)。
 
 ### B. 證據涵蓋範圍
 

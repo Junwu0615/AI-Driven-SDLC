@@ -55,7 +55,7 @@ curl --include --max-time 10 'http://127.0.0.1:5050/releases/<id>'
 
 ## 展示與驗證證據
 
-雙語手冊收錄三個可重演情境與業主於 `2026-12-05` 在 `ec5c191` 的觀察。20 項業務 HTTP 操作符合預期，最終人工驗收待業主核准。 [展示操作手冊](docs/zh-TW/demo/README.md) · [追溯矩陣](docs/validation/traceability-matrix.md) · [驗證報告](docs/validation/validation-report.md) · [v0.1.0 發行說明草案](docs/release-notes/v0.1.0.md)
+雙語手冊收錄三個可重演情境與業主於 `2026-12-05` 在 `ec5c191` 的觀察。20 項業務 HTTP 操作符合預期，業主已正式核准 `ec5c191` 的人工驗收。 [ZH Demo Runbook](docs/zh-TW/demo/README.md) · [追溯矩陣](docs/validation/traceability-matrix.md) · [驗證報告](docs/validation/validation-report.md) · [v0.1.0 發行說明草案](docs/release-notes/v0.1.0.md)
 
 ---
 

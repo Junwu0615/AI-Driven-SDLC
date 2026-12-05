@@ -534,9 +534,9 @@ The evidence covers endpoint reachability. Residual processes and temporary file
 | OpenAPI Version | 3.1.1 |
 | OpenAPI Operations | 5/5 |
 | API shutdown connectivity | curl error 7 — connection failed |
-| Human Acceptance | Pending Owner Approval |
+| Human Acceptance | Approved by the owner for `ec5c191` |
 
-Follow-up: finalize the human acceptance evidence and release documentation after owner review.
+Release Delivery is Pending Owner Authorization. See the [Session 006 archive](../ai/sessions/006-human-acceptance-and-demo-preparation.md).
 
 ### B. Evidence boundaries
 
