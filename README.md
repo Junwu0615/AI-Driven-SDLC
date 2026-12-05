@@ -1,4 +1,7 @@
 # AI-Driven-SDLC
+
+[ZH README](README.zh-TW.md) · [EN Demo Runbook](docs/demo/README.md)
+
 A reference implementation of AI-driven software engineering integrating Spec-Driven Development, Domain-Driven Design, Test-Driven Development, and agentic coding with human governance and automated validation.
 
 
@@ -50,3 +53,7 @@ curl --include --max-time 10 'http://127.0.0.1:5050/releases/<id>'
 ```
 
 Expect `200 OK` and the same release snapshot. The Development host also serves the [OpenAPI document](http://127.0.0.1:5050/openapi/v1.json). Press Ctrl+C in the API terminal to stop it.
+
+## Demo and verification evidence
+
+Use `ec5c191` for human acceptance. The runbook includes three scenarios, fields for the owner's observations, and links to the API contract and historical CI evidence. [Demo runbook](docs/demo/README.md) · [Traceability matrix](docs/validation/traceability-matrix.md) · [Validation report](docs/validation/validation-report.md) · [v0.1.0 draft release notes](docs/release-notes/v0.1.0.md)
