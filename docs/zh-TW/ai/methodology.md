@@ -1,6 +1,6 @@
 # AI-Driven SDLC — 架構與工程運作模式
 
-Canonical ZH · [EN](../../ai/methodology.md)
+ZH Translation · [Canonical EN](../../ai/methodology.md)
 
 這份發行後文件說明 ReleaseFlow v0.1.0 如何實踐 AI 驅動的工程生命週期。核准規格仍是實作契約。[證據登錄表](#evidence-register) 將各項主張連回證據來源與適用範圍。
 
@@ -43,9 +43,27 @@ flowchart TD
 
 ## II. AI-Driven SDLC 方法論總覽
 
-AI-Driven SDLC 是整體工程框架。上下文工程提供權威來源與現況。SDD 將意圖轉為核准契約。DDD 讓行為需求具備領域表示，TDD 則以可執行預期引導有紀錄的實作工作。代理式程式開發執行核准工作並回報結果。人工治理授權階段推進並接受風險。自動化品質關卡檢查可執行條件，獨立審查檢視假設及缺口。以證據為基礎的交付將這些產出連回核准候選版本與發布版本。
+<a id="executive-walkthrough"></a>
 
-三次規格核准依序建立權威。已授權的階段內可以反覆迭代。測試失敗可以驅動實作修正，歧義可以回到業主確認，審查發現可以增加驗證或要求風險決策。Session 002 因缺少獨立審查紀錄而停止條件式合併。Session 004 完成處置與核准後續作。此模型表達生命週期中的依賴與回饋。 [E02](#e02) · [E03](#e03) · [E08](#e08) · [E09](#e09)
+### 快速導讀（Executive Walkthrough）— AC-08
+
+**閱讀時間約 3–5 分鐘。** 審核者已駁回一筆發行紀錄並留下理由。如果有人再次送審，流程應如何處理？ReleaseFlow 必須拒絕命令，並保留原有的駁回紀錄。以下以九個工程環節說明這條規則與相應證據。排列依讀者理解時所需的先後關係，實務上有些工作曾交疊或反覆進行。[完整 AC-08／AC-10 映射](#case-walkthrough)保留更廣的驗證範圍。
+
+1. **業務意圖 — 確認什麼是最終決策。** 業主確認 Approved 與 Rejected 均為終態。代理人在起草需求時提出生命週期及角色資訊的問題。Session 001 保存了納入規格的決策。 [E02](#e02)
+2. **SDD — 將意圖變成可驗收的契約。** 代理人撰寫 AC-08，涵蓋三種允許轉移以外、輸入原本有效的所有命令，並要求保留狀態。業主分別核准 Requirements、Design、Tasks。核准設計要求檢查聚合轉移矩陣與 HTTP 衝突，讓領域建模與測試使用共同契約。 [E02](#e02) · [E05](#e05)
+3. **DDD — 確定規則由誰執行。** 核准設計將規則放在 `Release`。代理人將轉移建模為不可變快照上的操作。有效操作產生同一 ID 的新快照，輸入有效但禁止執行的命令則回傳 `InvalidState`。領域測試可直接對此結果做斷言，HTTP 邊界也可據以映射回應。 [E05](#e05) · [E06](#e06)
+4. **TDD — 讓缺少的規則在測試中顯現。** 代理人先寫案例，再實作轉移。T03 從編譯錯誤 `CS0117`，進展到對 stub 執行時 16 項失敗，實作後 16 項通過。測試包含 12 組狀態／命令配對，以及另外四項駁回輸入驗證。生命週期矩陣涵蓋 AC-08。 [E04](#e04) · [E06](#e06)
+5. **代理式程式開發 — 實作規則並接上 API。** 業主核准任務推進後，代理人依 T03 回饋實作及重構轉移。HTTP 層將 `InvalidState` 映射成 HTTP 409 與 `invalid_state`。整合測試執行九組禁止配對，並檢查查詢回傳原快照。 [E03](#e03) · [E04](#e04) · [E06](#e06)
+6. **品質關卡 — 在可識別的版本重新檢查。** 代理人將準則連到測試，並執行核准的驗證程序。GitHub Actions 執行 restore、Release build 與 xUnit。推進權限由業主掌握。追溯矩陣與各版本的 CI 結果讓審查者同時看到驗收依據及執行結果。 [E10](#e10) · [E12](#e12) · [E15](#e15)
+7. **獨立審查 — 檢視規則的保證範圍。** 獨立 Codex 工作階段檢視儲存庫回呼。Session 004 重現 IR-03：內部呼叫端若違反契約，可能寫回同一 ID 的舊快照。業主接受剩餘風險。受支援的 HTTP 路徑仍對目前快照執行領域操作。 [E07](#e07) · [E08](#e08) · [E09](#e09)
+8. **人工驗收 — 從公開介面確認結果。** 代理人準備展示手冊。業主在 `ec5c191` 再次送審已駁回的紀錄，觀察到 HTTP 409 與 `invalid_state`，隨後查詢確認原駁回理由不變。這項觀察是業主核准驗收基準的依據之一。 [E17](#e17)
+9. **發行證據 — 將各項結果綁到適用版本。** 正式標籤指向 `a043256`。獨立的 main push 工作檢出相同 SHA，81 項測試通過。業主的 HTTP 觀察仍歸屬 `ec5c191`。查核交付時需同時核對核准準則、業主紀錄及正式發布版本。 [E10](#e10) · [E17](#e17) · [E20](#e20) · [E21](#e21)
+
+### 工程運作模式
+
+人工治理與上下文工程貫穿生命週期。人工治理控制授權及風險決策。上下文工程提供行動所需的指示、核准規格、決策紀錄與版本資訊。代理人在授權內起草、建模、實作及驗證。SDD、DDD 與 TDD 共用證據，遇到歧義時可回到前面的決策。自動化關卡與獨立審查提供不同的驗證訊號。交付將結果及業主決策連到發布版本。 [F02](#fig-02)
+
+三次規格核准依序建立授權。已核准的工作中，測試可促使實作調整，審查也可能改變交付決策。Session 002 因缺少獨立審查紀錄而停止條件式合併。Session 004 在業主核准處置及授權推進後續作。 [E02](#e02) · [E03](#e03) · [E08](#e08) · [E09](#e09)
 
 | 分類 | 適用範圍 |
 | --- | --- |
@@ -61,7 +79,7 @@ AI-Driven SDLC 是整體工程框架。上下文工程提供權威來源與現�
 - **儲存庫實作** — ReleaseFlow 採分別核准的規格、有限範圍的實作、審查、驗證與交付。
 - **輸入 → 過程 → 輸出** — 業主意圖 → 受治理的實作與回饋 → 可查核的發行證據。
 - **人與代理人的責任** — 業主核准範圍與成果。代理人在權限內起草、實作、驗證及回報。
-- **實物與證據** — [E01](#e01) · [E02](#e02) · [E08](#e08) · [E10](#e10) · [E21](#e21)
+- **工程產物與證據** — [E01](#e01) · [E02](#e02) · [E08](#e08) · [E10](#e10) · [E21](#e21)
 - **觀察結果** — 流程交付了已合併的原型、業主驗收與正式發行。
 - **已知限制** — 結果範圍為單一原型與一段工程歷史。
 - **企業應用（提案）** — 用此框架定義決策責任人、驗證產出與交付交接。
@@ -72,31 +90,47 @@ AI-Driven SDLC 是整體工程框架。上下文工程提供權威來源與現�
 
 ```mermaid
 flowchart TD
-    H["業主治理"]
-    C["儲存庫上下文"]
-    S["核准契約"]
-    D["領域模型"]
-    T["可執行檢查"]
-    A["代理人實作"]
-    Q["品質關卡"]
-    R["獨立審查"]
-    E["交付證據"]
-    H -->|核准| S
-    C -->|約束| S
-    C -->|限定| A
-    S --> D --> T --> A
-    A --> Q --> E
-    A --> R --> E
-    Q -.->|失敗| A
-    R -.->|風險決策| H
-    H -->|授權| E
+    subgraph GOV["治理層"]
+        H["業主 · 授權與風險"]
+    end
+    subgraph CTX["上下文層"]
+        C["指示 · 規格 · 決策 · 工作階段"]
+    end
+    subgraph EXE["工程執行層"]
+        direction LR
+        S["SDD · 核准契約"]
+        D["DDD · 領域模型"]
+        T["TDD · 可執行預期"]
+        W["代理式程式開發 · 貫穿已核准任務"]
+        S -->|定義行為| D
+        D <-->|模型與測試回饋| T
+        T -.->|提出歧義| S
+        W -.->|起草與追溯| S
+        W -.->|建模與實作| D
+        W -.->|執行與調整| T
+    end
+    subgraph ASSURE["驗證與審查層"]
+        Q["自動化品質關卡"]
+        R["獨立審查"]
+    end
+    subgraph DELIVERY["交付與證據"]
+        E["版本 · 驗收 · 發行"]
+    end
+    H -->|設定權限| EXE
+    C -->|提供當前上下文| EXE
+    C -->|提供範圍與來源| ASSURE
+    EXE -->|候選版本與檢查| ASSURE
+    ASSURE -.->|失敗與審查發現| EXE
+    ASSURE -.->|剩餘風險決策| H
+    ASSURE -->|具 SHA 的結果| DELIVERY
+    H -->|驗收與授權| DELIVERY
 ```
 
-- **用途** — 呈現主要工程產出交接與回饋。
-- **架構邊界** — 從業主意圖到交付證據的運作模式。
-- **元件與責任** — 上下文約束契約與執行。領域與測試引導實作。關卡與審查提供各自訊號。
-- **關係與流向語意** — 實線如標籤所示傳遞權限、工程產出或結果。虛線回送工程回饋。
-- **重點** — 審查與執行可讓工作回到澄清或修正。
+- **用途** — 呈現跨階段的授權與上下文，以及工程方法、驗證及交付之間的依賴。
+- **架構邊界** — 五個區塊是概念層級，涵蓋從業主意圖到可追溯的發行。實際應用的部署邊界見 [F09](#fig-09)。各概念層級都沒有對應獨立部署服務。
+- **元件與責任** — 治理層決策權限與風險，上下文層供應行動依據。工程執行層結合 SDD、DDD 與 TDD，代理人在核准範圍內貫穿三者。驗證與審查層透過 CI 與獨立審查產生證據。交付將驗收及驗證結果連到發行版本。
+- **關係與流向語意** — 實線依標籤傳遞授權、工程產出或驗證結果。雙向箭頭連結領域模型與測試預期。虛線表示代理人參與、澄清、驗證回饋或風險呈報。
+- **重點** — 以 AC-08 為例，代理人將終態規則連到契約、聚合與測試。IR-03 將審查發現送回業主決策，驗收與 CI 紀錄再進入交付證據。
 - **證據引用** — [E01](#e01) · [E02](#e02) · [E04](#e04) · [E08](#e08) · [E09](#e09) · [E10](#e10) · [E21](#e21)
 - **投影片對應** — [S02](#s02)
 
@@ -115,7 +149,7 @@ Session 006 展示了這項區別。其結案紀錄與儲存庫的發行說明�
 - **儲存庫實作** — 儲存庫指示、核准規格、Decision Log 與 Session Archives 各有明確用途。
 - **輸入 → 過程 → 輸出** — 最新交接與即時 refs → 核對權威來源及現況 → 有明確範圍的下一任務。
 - **人與代理人的責任** — 業主決定權限或範圍。代理人閱讀紀錄、查核現況並回報差異。
-- **實物與證據** — [E01](#e01) · [E02](#e02) · [E17](#e17) · [E21](#e21) · [E22](#e22)
+- **工程產物與證據** — [E01](#e01) · [E02](#e02) · [E17](#e17) · [E21](#e21) · [E22](#e22)
 - **觀察結果** — 發行草案與正式目標可在保存歷史紀錄的前提下核對。
 - **已知限制** — 封存狀態可能過時。續作需檢查 refs 與外部證據。
 - **企業應用（提案）** — 為上下文來源指定維護者與版本識別，並明訂交接驗證。
@@ -168,7 +202,7 @@ AC-08 源自治理業務生命週期的決策：業主指定 Approved 與 Reject
 - **儲存庫實作** — Requirements、Design 與 Tasks 分別取得核准。
 - **輸入 → 過程 → 輸出** — 意圖與問題 → 起草、澄清、核准、分解 → 版本化契約與檢查。
 - **人與代理人的責任** — 業主澄清意圖並核准變更。代理人起草、建立追溯並在契約內實作。
-- **實物與證據** — [E02](#e02) · [E05](#e05) · [E10](#e10)
+- **工程產物與證據** — [E02](#e02) · [E05](#e05) · [E10](#e10)
 - **觀察結果** — 標籤的規格樹與核准基準相同。14 個 AC ID 均可對應檢查。
 - **已知限制** — 契約以文件為基礎。追溯與執行仍需各自查驗。
 - **企業應用（提案）** — 對規格做版本管理，要求核准變更紀錄與可追溯驗收 ID。
@@ -214,7 +248,7 @@ flowchart TD
 - **儲存庫實作** — Release 管理狀態轉移，Application 協調用例，轉接器原子發布快照。
 - **輸入 → 過程 → 輸出** — 業務語彙與規則 → 聚合操作及儲存契約 → 明確結果。
 - **人與代理人的責任** — 業主確認領域意義。代理人建模不變量並測試整合邊界。
-- **實物與證據** — [E02](#e02) · [E05](#e05) · [E06](#e06) · [E07](#e07) · [E09](#e09)
+- **工程產物與證據** — [E02](#e02) · [E05](#e05) · [E06](#e06) · [E07](#e07) · [E09](#e09)
 - **觀察結果** — 在有紀錄的測試中，受支援命令保留終態快照，競爭的有效決策只有一方成功。
 - **已知限制** — 單一上下文與聚合。儲存保證限於程序內，且依賴回呼提供正確快照來源。
 - **企業應用（提案）** — 用聚合表達不變量，依選定的執行邊界設計儲存並行行為。
@@ -244,7 +278,7 @@ AI Workflow 與 Session 002 保存了不同強度的測試先行證據。編譯�
 - **儲存庫實作** — T02–T05 保存上述演進證據。後續工作增加整合與契約檢查。
 - **輸入 → 過程 → 輸出** — 預期行為 → 失敗檢查 → 實作與通過的回歸檢查。
 - **人與代理人的責任** — 業主核准行為與任務推進。代理人建立檢查、診斷失敗並回報階段。
-- **實物與證據** — [E04](#e04) · [E06](#e06) · [E11](#e11)
+- **工程產物與證據** — [E04](#e04) · [E06](#e06) · [E11](#e11)
 - **觀察結果** — T03–T05 有可執行 Red／Green 證據。T02 有編譯階段 Red 與通過的 Green。
 - **已知限制** — T06–T09 缺少可完整重建的 Red／Green 紀錄。通過數字限於該次執行。
 - **企業應用（提案）** — 在可追溯版本保存預期的失敗斷言、修正與通過的回歸結果。
@@ -296,7 +330,7 @@ Codex 先在 T01 驗證環境，再執行核准任務、運行檢查並用證據
 - **儲存庫實作** — Codex 執行範圍內的工作，並在觀察到執行失敗後調整 T07 OpenAPI 整合。
 - **輸入 → 過程 → 輸出** — 核准任務與允許工具 → 實作、執行、診斷、回報 → 可審查改動與證據。
 - **人與代理人的責任** — 業主授權決策與權限。代理人在核准範圍內執行，遇到關卡時停止。
-- **實物與證據** — [E03](#e03) · [E04](#e04) · [E08](#e08) · [E11](#e11)
+- **工程產物與證據** — [E03](#e03) · [E04](#e04) · [E08](#e08) · [E11](#e11)
 - **觀察結果** — T07 修正觀察到的 HTTP 行為。專案在缺少審查紀錄時停止。
 - **已知限制** — 工具存取與主機限制需要核准及重試。沒有生產力量測。
 - **企業應用（提案）** — 採用任務範圍內的權限、可查閱的執行產出及明確呈報條件。
@@ -312,7 +346,7 @@ sequenceDiagram
     participant Q as CI
     participant R as 獨立審查者
     H->>A: 核准任務及權限
-    A->>Q: 已授權發布候選版本
+    A->>Q: 發布已獲授權的候選版本
     Q-->>A: 回傳工作結果
     alt 缺少審查紀錄
         A-->>H: 停止條件式合併
@@ -346,7 +380,7 @@ sequenceDiagram
 - **儲存庫實作** — 業主在各紀錄點核准規格、工作、權限、審查處置、合併與驗收。
 - **輸入 → 過程 → 輸出** — 擬議行動與證據 → 業主決策 → 授權推進或停在關卡。
 - **人與代理人的責任** — 業主決策。代理人揭露不確定事項、提出結果並遵守範圍。
-- **實物與證據** — [E01](#e01) · [E02](#e02) · [E03](#e03) · [E08](#e08) · [E09](#e09) · [E17](#e17) · [E19](#e19)
+- **工程產物與證據** — [E01](#e01) · [E02](#e02) · [E03](#e03) · [E08](#e08) · [E09](#e09) · [E17](#e17) · [E19](#e19)
 - **觀察結果** — 缺少審查時推進停止。業主明確接受已重現的 IR-03 剩餘風險。
 - **已知限制** — 對話紀錄提供專案授權。GitHub 正式 review 與分支保護有各自的證據。
 - **企業應用（提案）** — 依政策加入可歸責的正式審查、分支保護及例外核准。
@@ -358,7 +392,7 @@ sequenceDiagram
 - **儲存庫實作** — CI 依序選用固定 SDK、restore、Release build 與 xUnit。T10 模擬失敗中止。
 - **輸入 → 過程 → 輸出** — 符合條件的事件與版本 → 執行檢查 → 具版本歸屬的工作結果。
 - **人與代理人的責任** — 業主設定推進條件。代理人查核設定、結果及版本歸屬。
-- **實物與證據** — [E11](#e11) · [E12](#e12) · [E13](#e13) · [E14](#e14) · [E15](#e15) · [E16](#e16) · [E20](#e20)
+- **工程產物與證據** — [E11](#e11) · [E12](#e12) · [E13](#e13) · [E14](#e14) · [E15](#e15) · [E16](#e16) · [E20](#e20)
 - **觀察結果** — 託管檢查在登錄的版本通過。a043256 的建置為零警告、零錯誤，81 項測試通過。
 - **已知限制** — 工作成功只量測該次執行。涵蓋範圍、合併強制設定與部署需要各自的證據。
 - **企業應用（提案）** — 視需要強制必要檢查，並使用通過與失敗路徑量測管線行為。
@@ -370,7 +404,7 @@ sequenceDiagram
 - **儲存庫實作** — Session 003 使用兩輪 Codex 審查。Session 004 重現風險並處置 IR-01–IR-05。
 - **輸入 → 過程 → 輸出** — 候選版本與證據 → 獨立審查 → 發現 → 目標式驗證及處置。
 - **人與代理人的責任** — 審查者提出發現。實作代理人驗證修正。業主決定是否接受剩餘風險。
-- **實物與證據** — [E08](#e08) · [E09](#e09) · [E14](#e14)
+- **工程產物與證據** — [E08](#e08) · [E09](#e09) · [E14](#e14)
 - **觀察結果** — IR-04 與 IR-05 的故障注入使強化斷言失敗。業主接受重現的 IR-03 限制。
 - **已知限制** — 兩輪都使用 Codex。第一輪重用建置輸出，第二輪僅檢視原始碼。
 - **企業應用（提案）** — 依風險引入獨立人員審查，對重大發現要求針對性重現。
@@ -383,7 +417,7 @@ sequenceDiagram
 flowchart TD
     C["候選版本"]
     Q["CI · 還原／建置／xUnit"]
-    V["AC-14 · 冷啟 checkout"]
+    V["AC-14 · 全新檢出"]
     R["IR-01–IR-05 處置"]
     H["業主交付決策"]
     M["PR #1 · 019d093"]
@@ -452,7 +486,7 @@ flowchart TD
 | 核准規格 | AC-08 禁止三個允許轉移之外、輸入原本有效的命令／狀態配對。 | AC-10 要求一個成功、一個無效狀態，且查詢符合勝方。 | [E02](#e02) · [E05](#e05) |
 | 領域建模 | Release 檢查目前狀態，成功時產生新快照，禁止轉移回傳 InvalidState。 | 儲存庫在查找、以目前聚合評估及發布期間持有鎖。 | [E05](#e05) · [E07](#e07) |
 | 測試設計 | 領域 `TransitionEnforcesLifecycle` 涵蓋 12 組。`InvalidTransitionsReturnConflictAndPreserveSnapshot` 涵蓋九組禁止的 HTTP 配對並比較快照。 | `CompetingDecisionsPublishOneCompleteSnapshot` 及 `ConcurrentDecisionRequestsReturnOneConflict` 在儲存與 HTTP 邊界驗證勝方、敗方及回傳快照。 | [E06](#e06) · [E09](#e09) |
-| 代理式實作 | T03 從缺少成員到 stub 失敗，再到領域測試通過。API 隨後將 InvalidState 映射至 409。 | T04 實作原子儲存，T05 對傳入的目前快照執行操作，T09 使用有上限的 HTTP 競爭。 | [E03](#e03) · [E04](#e04) · [E06](#e06) · [E07](#e07) · [E11](#e11) |
+| 代理式實作 | T03 從缺少成員到 stub 失敗，再到領域測試通過。API 隨後將 InvalidState 映射至 409。 | T04 實作原子儲存，T05 對傳入的目前快照執行操作，T09 使用設有時間上限的 HTTP 競爭測試。 | [E03](#e03) · [E04](#e04) · [E06](#e06) · [E07](#e07) · [E11](#e11) |
 | 自動化驗證 | 回歸測試與 CI 執行領域及 HTTP 契約驗證。AC-13 稽核將準則連到檢查。 | T09 記錄 Approve 200、Reject 409，且 GET 與勝方一致。任一有效決策均可能勝出。 | [E10](#e10) · [E11](#e11) · [E15](#e15) · [E20](#e20) |
 | 獨立審查 | IR-03 重現內部回呼違反契約造成 Approved 快照倒退。業主接受剩餘風險。 | IR-03 指出原子操作對呼叫端快照來源的限制。受支援用例在目前快照上呼叫純領域操作。 | [E07](#e07) · [E08](#e08) · [E09](#e09) |
 | 人工驗收 | 在 `ec5c191`，業主觀察到終態再次送審衝突，查詢仍回傳原拒絕原因。 | 業主觀察到 Approve 勝出、Reject 衝突，且 GET 相符。請求重疊不在觀察結果內。 | [E17](#e17) |
@@ -465,7 +499,7 @@ flowchart TD
 - **儲存庫實作** — 追溯矩陣、驗證報告、PR、CI 工作、驗收及標籤形成可追溯鏈。
 - **輸入 → 過程 → 輸出** — 核准準則與有範圍的結果 → 核對版本識別與核准 → 可查核的發行證據。
 - **人與代理人的責任** — 業主驗收並授權交付。代理人查驗連結、提交與範圍。
-- **實物與證據** — [E10](#e10) · [E14](#e14) · [E15](#e15) · [E17](#e17) · [E18](#e18) · [E19](#e19) · [E20](#e20) · [E21](#e21)
+- **工程產物與證據** — [E10](#e10) · [E14](#e14) · [E15](#e15) · [E17](#e17) · [E18](#e18) · [E19](#e19) · [E20](#e20) · [E21](#e21)
 - **觀察結果** — 正式目標與其獨立 main push CI 同為 a043256。業主驗收歸屬 ec5c191。
 - **已知限制** — 不同基準與歷史 T11 overlay 回答不同驗證問題。
 - **企業應用（提案）** — 為每項發行主張附上修訂、實際檢出提交、環境、核准者及證據範圍。
@@ -476,30 +510,46 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    HTTP["HTTP 用戶端／xUnit 探測"]
+    HTTP["HTTP 用戶端／Kestrel 測試端"]
     subgraph HOST["單一 ASP.NET Core 主機"]
-        API["ReleaseEndpoints"]
-        ROOT["ReleaseApiHost"]
-        APP["ReleaseApplicationService"]
-        PORT["IReleaseRepository"]
-        STORE["InMemoryReleaseRepository · 一把鎖"]
-        DOM["Release · 不可變快照"]
-        API --> APP
-        APP -->|建立| DOM
-        APP -->|讀取／執行轉移| PORT
-        PORT -->|已繫結轉接器| STORE
-        STORE -->|呼叫領域回呼| DOM
-        ROOT -.->|主機內繫結| PORT
-        STORE -.->|實作| PORT
+        subgraph API["API · 傳輸與組合根"]
+            EP["ReleaseEndpoints"]
+            ROOT["ReleaseApiHost"]
+        end
+        subgraph APP["Application · 用例"]
+            SVC["ReleaseApplicationService"]
+            PORT["IReleaseRepository"]
+        end
+        subgraph ADAPTER["儲存庫轉接器 · 位於 API 專案"]
+            STORE["InMemoryReleaseRepository"]
+        end
+        subgraph DOMAIN["Domain · 生命週期規則"]
+            REL["Release · 不可變快照"]
+        end
+        EP --> SVC
+        SVC -->|建立| REL
+        SVC -->|讀取或執行轉移| PORT
+        PORT -->|分派至轉接器| STORE
+        STORE -->|透過回呼評估目前快照| REL
+        ROOT -.->|DI 將 IReleaseRepository 繫結至單例| STORE
     end
-    HTTP --> API
+    subgraph STATIC["靜態依賴 · 專案參照"]
+        direction LR
+        PA["ReleaseFlow.Api"]
+        PP["ReleaseFlow.Application"]
+        PD["ReleaseFlow.Domain"]
+        PA ==> PP
+        PA ==> PD
+        PP ==> PD
+    end
+    HTTP --> EP
 ```
 
-- **用途** — 定位執行階段呼叫、儲存介面與主機邊界。
-- **架構邊界** — 單一 ASP.NET Core 程序。xUnit／Kestrel 整合探測從邏輯應用邊界外經 HTTP 進入。
-- **元件與責任** — API 端點映射 HTTP，Application 協調用例，Domain 管理不變量，API 轉接器持有程序內儲存及鎖。
-- **關係與流向語意** — 實線表示執行階段呼叫與繫結解析。虛線表示組合根繫結與轉接器實作介面。靜態專案依賴為 API → Application 與 Domain，以及 Application → Domain。測試工具可在其測試程序內啟動 Kestrel。
-- **重點** — 分層單體將 HTTP 與發布協調放在聚合之外。
+- **用途** — 區分執行階段呼叫、靜態專案依賴及啟動時的 DI 繫結。
+- **架構邊界** — 單一 ASP.NET Core 主機執行分層單體。儲存庫轉接器位於 API 專案。HTTP 用戶端在應用程式邏輯邊界之外，測試工具可在同一測試程序啟動 Kestrel。
+- **元件與責任** — API 端點映射 HTTP 回應。Application 服務協調用例並依賴儲存介面。Domain 的 Release 負責生命週期規則。儲存庫轉接器在同一把鎖內查找目前快照、呼叫應用服務提供的領域回呼，並寫回成功結果。
+- **關係與流向語意** — 細實線表示請求期間的呼叫，包括透過儲存介面分派至實作。虛線表示 ReleaseApiHost 預設將 IReleaseRepository 註冊為主機內的單例轉接器。粗箭頭僅在靜態依賴區使用，從參照專案指向被參照專案。
+- **重點** — API 同時參照 Application 與 Domain，Application 參照 Domain。HTTP 處理、儲存協調與啟動組合各自具有明確邊界。
 - **證據引用** — [E05](#e05) · [E06](#e06) · [E07](#e07) · [E09](#e09)
 - **投影片對應** — [S07](#s07) · [S08](#s08)
 
@@ -545,33 +595,33 @@ flowchart TD
 
 ### 證據登錄表
 
-SHA 短碼指向儲存庫中的提交，來源連結可查閱完整 SHA。帶箭頭的 PR 列採用「PR head → 實際檢出的 synthetic merge」，其他列的箭頭表示所述的版本關係。
+SHA 短碼指向儲存庫中的提交，來源連結可查閱完整 SHA。帶箭頭的 PR 列採用「PR head → 實際檢出的 synthetic merge」，其他列的箭頭表示所述的版本關係。 相對連結供目前工作樹的導覽。標為固定 SHA 的連結指向歷史來源版本，其 SHA 代表紀錄所在的提交。實際驗證歸屬以各列「適用 Git SHA／checkpoint」為準。
 
 | ID | 支持的主張 | 來源產物 | 證據分類 | 適用 Git SHA／checkpoint | 驗證範圍 | 結果 | 已知限制 | 來源連結 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | <a id="e01"></a>E01 | 儲存庫治理有明確關卡。 | AGENTS.md | 觀察證據 (Observed Evidence) | `a043256` | 檢視執行指示。 | 定義核准、限制、SDK 慣例與交接。 | 規則文字仍需執行證據。 | [AGENTS.md](../../../AGENTS.md) |
-| <a id="e02"></a>E02 | 業主分別核准 Requirements、Design 與 Tasks。 | Session 001／Decision Log／Specs | 歷史紀錄 (Historical Record) | `723287d` | 初始化與核准基準。 | 意圖及 AC-01–AC-14 納入基準。T01–T12 必要，T13–T14 選配。 | 記錄對話核准。 | [001-specification-governance.md](../../../docs/ai/sessions/001-specification-governance.md) · [decision-log.md](../../../docs/ai/decision-log.md) · [tasks.md](../../../specs/001-release-approval/tasks.md) |
+| <a id="e02"></a>E02 | 業主分別核准 Requirements、Design 與 Tasks。 | Session 001／Decision Log／Specs | 歷史紀錄 (Historical Record) | `723287d` | 初始化與核准基準。 | 意圖及 AC-01–AC-14 納入基準。T01–T12 必要，T13–T14 選配。 | 記錄對話核准。 | [001-specification-governance.md](../../../docs/ai/sessions/001-specification-governance.md) · [decision-log.md](../../../docs/ai/decision-log.md) · [tasks.md](../../../specs/001-release-approval/tasks.md) · [固定 SHA · 核准需求](https://github.com/Junwu0615/AI-Driven-SDLC/blob/723287d18e5de9db9e2235ee9be63c90baa44533/specs/001-release-approval/requirements.md) |
 | <a id="e03"></a>E03 | 代理人執行核准任務，業主控制權限。 | Decision Log／Session 002 | 歷史紀錄 (Historical Record) | T01–T12 → `4381f13` | 實作推進及依賴權限。 | 有範圍的實作 checkpoint 與代理人回報。 | 執行歷程包含未提交工作。 | [002-implementation-and-validation.md](../../../docs/ai/sessions/002-implementation-and-validation.md) · [decision-log.md](../../../docs/ai/decision-log.md) |
-| <a id="e04"></a>E04 | T02–T05 的 TDD 證據強度各異。 | Workflow／Session 002 | 歷史紀錄 (Historical Record) | T02–T05 → `4381f13` | 實作 checkpoint 前的本機中間執行。 | T02 編譯 Red 與 9 項 Green。T03、T04、T05 的可執行 Red → Green 分別為 16、7、9 項。 | 中間執行沒有各自的 SHA。T06–T09 Red／Green 來源不完整。 | [workflow.md](../../../docs/ai/workflow.md) · [002-implementation-and-validation.md](../../../docs/ai/sessions/002-implementation-and-validation.md) |
+| <a id="e04"></a>E04 | T02–T05 的 TDD 證據強度各異。 | Workflow／Session 002 | 歷史紀錄 (Historical Record) | T02–T05 → `4381f13` | 實作 checkpoint 前的本機中間執行。 | T02 編譯 Red 與 9 項 Green。T03、T04、T05 的可執行 Red → Green 分別為 16、7、9 項。 | 中間執行沒有各自的 SHA。T06–T09 Red／Green 來源不完整。 | [workflow.md](../../../docs/ai/workflow.md) · [002-implementation-and-validation.md](../../../docs/ai/sessions/002-implementation-and-validation.md) · [固定 SHA · TDD 流程紀錄](https://github.com/Junwu0615/AI-Driven-SDLC/blob/4381f130a5fb3702b4c814d05c52827cd87acf09/docs/ai/workflow.md) |
 | <a id="e05"></a>E05 | AC-08 以生命週期不變量表達。 | Requirements／Design／Release.cs | 觀察證據 (Observed Evidence) | `723287d` → `a043256` | 比較規格樹及檢視聚合原始碼。 | 規格相同。聚合允許三個轉移，新快照保留識別碼。 | 靜態檢視與核准行為有別於實際測試。 | [requirements.md](../../../specs/001-release-approval/requirements.md) · [design.md](../../../specs/001-release-approval/design.md) · [Release.cs](../../../src/ReleaseFlow.Domain/Release.cs) |
 | <a id="e06"></a>E06 | 發行版本包含 AC-08、AC-10 的斷言。 | xUnit 領域與 HTTP 測試 | 觀察證據 (Observed Evidence) | `a043256` | 檢視具名測試及斷言。 | 12 組領域配對、9 組禁止的 HTTP 配對、1 項有時間上限且比較 GET 的 HTTP 決策競爭測試。 | 有上限的協調無法證明在臨界區入口重疊。 | [ReleaseTransitionTests.cs](../../../tests/ReleaseFlow.Tests/ReleaseTransitionTests.cs) · [ReleaseHttpTests.cs](../../../tests/ReleaseFlow.Tests/ReleaseHttpTests.cs) · [ReleaseConcurrencyHttpTests.cs](../../../tests/ReleaseFlow.Tests/ReleaseConcurrencyHttpTests.cs) |
 | <a id="e07"></a>E07 | 分層單體在受支援路徑使用程序內原子儲存。 | API／Application／儲存庫轉接器 | 觀察證據 (Observed Evidence) | `a043256` | 檢視原始碼、專案參照、依賴注入及鎖。 | 一個限界上下文、一個聚合、五個業務操作，每個主機一個預設儲存庫。 | 揮發性儲存，快照來源依賴呼叫端契約。 | [ReleaseApiHost.cs](../../../src/ReleaseFlow.Api/ReleaseApiHost.cs) · [ReleaseApplicationService.cs](../../../src/ReleaseFlow.Application/ReleaseApplicationService.cs) · [IReleaseRepository.cs](../../../src/ReleaseFlow.Application/IReleaseRepository.cs) · [InMemoryReleaseRepository.cs](../../../src/ReleaseFlow.Api/Infrastructure/InMemoryReleaseRepository.cs) |
-| <a id="e08"></a>E08 | 缺少審查使條件式合併停止，獨立審查後辨識缺口。 | Sessions 002–003／獨立審查 | 歷史紀錄 (Historical Record) | `083f580` reviewed | 獨立 Codex 工作階段與兩輪審查。 | 結案時為通過但有五項低嚴重度發現。 | 第一輪重用建置輸出，第二輪僅檢視原始碼。 | [002-implementation-and-validation.md](../../../docs/ai/sessions/002-implementation-and-validation.md) · [003-independent-review.md](../../../docs/ai/sessions/003-independent-review.md) · [independent-review-report.md](../../../docs/ai/independent-review-report.md) |
-| <a id="e09"></a>E09 | 目標式檢查支持審查處置。 | Session 004／驗證報告／儲存庫測試 | 歷史紀錄 (Historical Record) | `52298b0` + local patch → `1f1cc23` → `479c35b` | 精確 checkout、本機修正、分別故障注入與業主風險決策。 | IR-01 已驗證。IR-02 已修正。IR-03 已重現並獲接受。IR-04、IR-05 已修正，偵測到 2 項注入的回歸。 | 故障注入僅在驗證 clone 執行。違反契約的呼叫端仍受 IR-03 限制。 | [004-validation-and-delivery.md](../../../docs/ai/sessions/004-validation-and-delivery.md) · [validation-report.md](../../../docs/validation/validation-report.md#session-004-local-correction-verification) · [InMemoryReleaseRepositoryTests.cs](../../../tests/ReleaseFlow.Tests/InMemoryReleaseRepositoryTests.cs) |
-| <a id="e10"></a>E10 | 每項核准準則都有一個驗證映射。 | Requirements／追溯矩陣／驗證報告 | 觀察證據 (Observed Evidence) | `723287d`, evidence read at `a043256` | 比較 AC ID 並定位具名原始碼測試。 | 14/14 個 ID 在矩陣與結果表各出現一次。定位 11 支具名測試方法。 | 映射完整度無法量測測試有效性。 | [requirements.md](../../../specs/001-release-approval/requirements.md) · [traceability-matrix.md](../../../docs/validation/traceability-matrix.md) · [validation-report.md](../../../docs/validation/validation-report.md) |
-| <a id="e11"></a>E11 | 已執行整合、失敗傳播及 overlay 重現性驗證。 | Session 002／T09、T10、T11 紀錄 | 歷史紀錄 (Historical Record) | T07–T11 uncommitted; T11 `b37c611` + 29 files | 實際 HTTP／OpenAPI、本機 CI 模擬及以候選內容覆蓋的冷啟 clone。 | T07 重驗 400／415。T09 有 80 項測試及 12 個 smoke 請求通過。T10 各次模擬失敗皆中止。T11 有 80 項測試及 POST／GET smoke 通過。 | T11 驗證覆蓋後的候選內容，沒有精確候選提交。 | [002-implementation-and-validation.md](../../../docs/ai/sessions/002-implementation-and-validation.md) · [t09-local-verification.md](../../../docs/validation/t09-local-verification.md) · [t10-local-verification.md](../../../docs/validation/t10-local-verification.md) · [t11-checkout-verification.md](../../../docs/validation/t11-checkout-verification.md) |
+| <a id="e08"></a>E08 | 缺少審查使條件式合併停止，獨立審查後辨識缺口。 | Sessions 002–003／獨立審查 | 歷史紀錄 (Historical Record) | `083f580` reviewed | 獨立 Codex 工作階段與兩輪審查。 | 結案時為通過但有五項低嚴重度發現。 | 第一輪重用建置輸出，第二輪僅檢視原始碼。 | [002-implementation-and-validation.md](../../../docs/ai/sessions/002-implementation-and-validation.md) · [003-independent-review.md](../../../docs/ai/sessions/003-independent-review.md) · [independent-review-report.md](../../../docs/ai/independent-review-report.md) · [固定 SHA · Session 003 歸檔](https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/docs/ai/sessions/003-independent-review.md) |
+| <a id="e09"></a>E09 | 目標式檢查支持審查處置。 | Session 004／驗證報告／儲存庫測試 | 歷史紀錄 (Historical Record) | `52298b0` + local patch → `1f1cc23` → `479c35b` | 精確 checkout、本機修正、分別故障注入與業主風險決策。 | IR-01 已驗證。IR-02 已修正。IR-03 已重現並獲接受。IR-04、IR-05 已修正，偵測到 2 項注入的回歸。 | 故障注入僅在驗證 clone 執行。違反契約的呼叫端仍受 IR-03 限制。 | [004-validation-and-delivery.md](../../../docs/ai/sessions/004-validation-and-delivery.md) · [validation-report.md](../../../docs/validation/validation-report.md#session-004-local-correction-verification) · [InMemoryReleaseRepositoryTests.cs](../../../tests/ReleaseFlow.Tests/InMemoryReleaseRepositoryTests.cs) · [固定 SHA · IR-03 與修正證據](https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/docs/validation/validation-report.md#session-004-local-correction-verification) |
+| <a id="e10"></a>E10 | 每項核准準則都有一個驗證映射。 | Requirements／追溯矩陣／驗證報告 | 觀察證據 (Observed Evidence) | `723287d`, evidence read at `a043256` | 比較 AC ID 並定位具名原始碼測試。 | 14/14 個 ID 在矩陣與結果表各出現一次。定位 11 支具名測試方法。 | 映射完整度無法量測測試有效性。 | [requirements.md](../../../specs/001-release-approval/requirements.md) · [traceability-matrix.md](../../../docs/validation/traceability-matrix.md) · [validation-report.md](../../../docs/validation/validation-report.md) · [固定 SHA · 發行目標的矩陣](https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/docs/validation/traceability-matrix.md) |
+| <a id="e11"></a>E11 | 已執行整合、失敗傳播及 overlay 重現性驗證。 | Session 002／T09、T10、T11 紀錄 | 歷史紀錄 (Historical Record) | T07–T11 uncommitted; T11 `b37c611` + 29 files | 實際 HTTP／OpenAPI、本機 CI 模擬及以候選內容覆蓋的冷啟 clone。 | T07 重驗 400／415。T09 有 80 項測試及 12 個 smoke 請求通過。T10 各次模擬失敗皆中止。T11 有 80 項測試及 POST／GET smoke 通過。 | T11 驗證覆蓋後的候選內容，沒有精確候選提交。 | [002-implementation-and-validation.md](../../../docs/ai/sessions/002-implementation-and-validation.md) · [t09-local-verification.md](../../../docs/validation/t09-local-verification.md) · [t10-local-verification.md](../../../docs/validation/t10-local-verification.md) · [t11-checkout-verification.md](../../../docs/validation/t11-checkout-verification.md) · [固定 SHA · 歷史 overlay 紀錄](https://github.com/Junwu0615/AI-Driven-SDLC/blob/4381f130a5fb3702b4c814d05c52827cd87acf09/docs/validation/t11-checkout-verification.md) |
 | <a id="e12"></a>E12 | 管線定義可執行檢查及事件篩選。 | ReleaseFlow CI YAML 與 SDK 固定設定 | 觀察證據 (Observed Evidence) | `a043256` | 檢視工作流程及 SDK 設定。 | 目標為 main 的 PR 及符合路徑條件的 main push。SDK 10.0.404、restore、Release build、xUnit。 | 工作流程設定無法證明分支有必要檢查。 | [ci.yml](../../../.github/workflows/ci.yml) · [global.json](../../../global.json) |
 | <a id="e13"></a>E13 | 初次及修正前的 PR 檢查通過。 | 兩筆歷史 PR CI 工作日誌 | 觀察證據 (Observed Evidence) | `4381f13` → `e30a56a`<br>`52298b0` → `3721883` | 各工作從 PR head 對應實際檢出的 synthetic merge。 | 每次工作皆為 80 項通過、0 項失敗、0 項跳過。 | 託管測試計數各歸屬於其 synthetic merge 執行。 | [CI 工作 144855307075](https://github.com/Junwu0615/AI-Driven-SDLC/actions/runs/47277675930/job/144855307075) · [CI 工作 144886973527](https://github.com/Junwu0615/AI-Driven-SDLC/actions/runs/47287302449/job/144886973527) |
-| <a id="e14"></a>E14 | AC-14 在已發布的候選版本通過。 | Session 004 精確 checkout | 歷史紀錄 (Historical Record) | `479c35b` | 全新 GitHub clone、空快取與輸出、WSL2、既有固定版 Linux SDK。 | SDK 10.0.404，警告與錯誤各 0，81 項通過、失敗與跳過各 0，OpenAPI 200、POST 201、GET 200 一致、第二個程序 404。 | 候選版本的驗證程序依賴可用的 SDK 與 NuGet.org。 | [validation-report.md](../../../docs/validation/validation-report.md#session-004-published-candidate-and-delivery-gate) · [004-validation-and-delivery.md](../../../docs/ai/sessions/004-validation-and-delivery.md) |
+| <a id="e14"></a>E14 | AC-14 在已發布的候選版本通過。 | Session 004 精確 checkout | 歷史紀錄 (Historical Record) | `479c35b` | 全新 GitHub clone、空快取與輸出、WSL2、既有固定版 Linux SDK。 | SDK 10.0.404，警告與錯誤各 0，81 項通過、失敗與跳過各 0，OpenAPI 200、POST 201、GET 200 一致、第二個程序 404。 | 候選版本的驗證程序依賴可用的 SDK 與 NuGet.org。 | [validation-report.md](../../../docs/validation/validation-report.md#session-004-published-candidate-and-delivery-gate) · [004-validation-and-delivery.md](../../../docs/ai/sessions/004-validation-and-delivery.md) · [固定 SHA · 精確候選版本 checkout](https://github.com/Junwu0615/AI-Driven-SDLC/blob/7692cfb0446f375c61e4077bbaebfc5db58d309a/docs/validation/validation-report.md#session-004-published-candidate-and-delivery-gate) |
 | <a id="e15"></a>E15 | 兩筆合併前 PR 檢查均成功。 | 候選及最終 PR CI 工作日誌 | 觀察證據 (Observed Evidence) | `479c35b` → `4bbb9d9`<br>`7692cfb` → `05c5ede` | 各工作從 PR head 對應實際檢出的 synthetic merge。 | 兩筆均記錄 SDK 10.0.404、0 建置警告／錯誤、81 項通過、0 項失敗、0 項跳過。 | 實際合併為 `019d093`，兩筆工作各在不同提交執行。 | [CI 工作 144902039273](https://github.com/Junwu0615/AI-Driven-SDLC/actions/runs/47291897397/job/144902039273) · [CI 工作 144903784758](https://github.com/Junwu0615/AI-Driven-SDLC/actions/runs/47292429854/job/144903784758) |
 | <a id="e16"></a>E16 | 合併後一次 main push 通過 CI。 | main push CI 工作日誌 | 觀察證據 (Observed Evidence) | `daea6d9` | 實際檢出工作流程更新提交。 | SDK 10.0.404、0 建置警告／錯誤、81 項通過、0 項失敗、0 項跳過。 | 適用於此次 main 修訂。 | [CI 工作 144961528400](https://github.com/Junwu0615/AI-Driven-SDLC/actions/runs/47309682442/job/144961528400) |
-| <a id="e17"></a>E17 | 業主正式核准已展示的行為。 | Session 006／雙語展示手冊 | 歷史紀錄 (Historical Record) | `ec5c191` | 業主於 2026-12-05 執行 Bash／curl 驗收。 | 20/20 項業務 HTTP 操作符合預期，OpenAPI 200 且有 5/5 項操作，停止後 curl 7。 | 業主執行未提供精確建置／測試計數、實際 404／415、確認伺服器重疊或殘留程序及暫存檔檢查。 | [006-human-acceptance-and-demo-preparation.md](../../../docs/ai/sessions/006-human-acceptance-and-demo-preparation.md#9-verification-and-evidence) · [README.md](../../../docs/demo/README.md) · [README.md](../../../docs/zh-TW/demo/README.md) |
-| <a id="e18"></a>E18 | 業主另行核准最終雙語文件。 | Session 006 | 歷史紀錄 (Historical Record) | `58bb4c0` | 結案前審查文件。 | 已核准文件基準。 | 核准範圍限於文件。 | [006-human-acceptance-and-demo-preparation.md](../../../docs/ai/sessions/006-human-acceptance-and-demo-preparation.md#5-human-decisions-and-approvals) |
+| <a id="e17"></a>E17 | 業主正式核准已展示的行為。 | Session 006／雙語展示手冊 | 歷史紀錄 (Historical Record) | `ec5c191` | 業主於 2026-12-05 執行 Bash／curl 驗收。 | 20/20 項業務 HTTP 操作符合預期，OpenAPI 200 且有 5/5 項操作，停止後 curl 7。 | 業主執行未提供精確建置／測試計數、實際 404／415、確認伺服器重疊或殘留程序及暫存檔檢查。 | [006-human-acceptance-and-demo-preparation.md](../../../docs/ai/sessions/006-human-acceptance-and-demo-preparation.md#9-verification-and-evidence) · [README.md](../../../docs/demo/README.md) · [README.md](../../../docs/zh-TW/demo/README.md) · [固定 SHA · 業主驗收紀錄](https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/docs/ai/sessions/006-human-acceptance-and-demo-preparation.md#9-verification-and-evidence) |
+| <a id="e18"></a>E18 | 業主另行核准最終雙語文件。 | Session 006 | 歷史紀錄 (Historical Record) | `58bb4c0` | 結案前審查文件。 | 已核准文件基準。 | 核准範圍限於文件。 | [006-human-acceptance-and-demo-preparation.md](../../../docs/ai/sessions/006-human-acceptance-and-demo-preparation.md#5-human-decisions-and-approvals) · [固定 SHA · 文件核准紀錄](https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/docs/ai/sessions/006-human-acceptance-and-demo-preparation.md#5-human-decisions-and-approvals) |
 | <a id="e19"></a>E19 | 最終 PR head 經實際合併提交進入 main。 | PR #1／Git 中繼資料 | 觀察證據 (Observed Evidence) | `7692cfb` → `019d093` | PR 中繼資料、Git 父提交與正式 review 清單。 | 從 `7692cfb` 於 `019d093` 合併。正式 review 清單為空。 | Session 004 另記錄業主授權及結案時的保護狀態。 | [PR #1](https://github.com/Junwu0615/AI-Driven-SDLC/pull/1) · [合併提交](https://github.com/Junwu0615/AI-Driven-SDLC/commit/019d09315bc7373e75cfd04f488eecb91a4ff50c) · [004-validation-and-delivery.md](../../../docs/ai/sessions/004-validation-and-delivery.md) |
 | <a id="e20"></a>E20 | 發行目標有獨立且成功的 CI 執行。 | 發行目標的 main push CI 工作日誌 | 觀察證據 (Observed Evidence) | `a0432560bb92846ccc6758dcde1a68c2639d51c3` | main push 工作檢出與發行目標完全相同的 SHA。 | SDK 10.0.404，Release build 0 警告、0 錯誤，xUnit 81 項通過、0 項失敗、0 項跳過。 | 與 `ec5c191` 的業主驗收分開。零失敗與跳過適用於本次執行。 | [CI 工作 145671357428](https://github.com/Junwu0615/AI-Driven-SDLC/actions/runs/47519152651/job/145671357428) |
 | <a id="e21"></a>E21 | 正式發行已發布，原始碼目標已核對。 | GitHub Release／附註標籤／Git 差異 | 觀察證據 (Observed Evidence) | `v0.1.0` → `a0432560bb92846ccc6758dcde1a68c2639d51c3` | 正式 Release、本機與遠端解析的標籤及與驗收基準的差異。 | 於台北時間 2026-12-05 20:24 正式發布。`ec5c191` → `a043256` 僅文件有異動。 | 發行中繼資料確立發布及原始碼識別。部署在展示範圍之外。 | [GitHub Release](https://github.com/Junwu0615/AI-Driven-SDLC/releases/tag/v0.1.0) · [版本比較](https://github.com/Junwu0615/AI-Driven-SDLC/compare/ec5c191...a043256) |
 | <a id="e22"></a>E22 | 歸檔保存 checkpoint 決策及可執行交接。 | 工作階段索引／範本／發行草案 | 歷史紀錄 (Historical Record) | Sessions 001–006 through `a043256` | 歷史上下文與發布交接。 | Session 006 與草案保存 `ec5c191` 的發布前提案。 | 現行發布狀態以 E21 核對。 | [README.md](../../../docs/ai/sessions/README.md) · [TEMPLATE.md](../../../docs/ai/sessions/TEMPLATE.md) · [v0.1.0.md](../../../docs/release-notes/v0.1.0.md) |
-| <a id="e23"></a>E23 | 部分檢查確實改變決策並揭露假設。 | 工程回顧 | 回顧評估 (Retrospective Assessment) | Assessment snapshot `daea6d9`; release evidence later in E21 | 解讀截至 Session 005 的證據。 | 以質性方式記錄具體成果、挫折及恢復成本。 | 沒有受控的時間、成本或生產力基線。回顧的發布狀態反映當時現況。 | [retrospective-report.md](../../../docs/ai/retrospective-report.md) |
+| <a id="e23"></a>E23 | 部分檢查確實改變決策並揭露假設。 | 工程回顧 | 回顧評估 (Retrospective Assessment) | Assessment snapshot `daea6d9`; release evidence later in E21 | 解讀截至 Session 005 的證據。 | 以質性方式記錄具體成果、挫折及恢復成本。 | 沒有受控的時間、成本或生產力基線。回顧的發布狀態反映當時現況。 | [retrospective-report.md](../../../docs/ai/retrospective-report.md) · [固定 SHA · 封存回顧](https://github.com/Junwu0615/AI-Driven-SDLC/blob/ec5c1915db9d64dc109cfecfbe086199e1b0047c/docs/ai/retrospective-report.md) |
 | <a id="e24"></a>E24 | 原型提供企業延伸假設。 | 企業適用性規劃 | 企業應用提案 (Proposed Enterprise Application) | — | 第 X 章規劃，參考 E07、E09、E14 與 E23。 | 強化控制與量測成果的候選提案。 | 需要另行設計、授權、實作與驗證。 | [第 X 章](#sec-10) |
 
 <a id="sec-10"></a>
@@ -585,7 +635,7 @@ SHA 短碼指向儲存庫中的提交，來源連結可查閱完整 SHA。帶箭
 | 企業應用提案 | 可供參考的原型觀察 | 採用前需要的證據 |
 | --- | --- | --- |
 | 版本化規格、必要檢查與職責分離 | 對話核准控制工作，CI 提供獨立技術訊號。 | 已強制執行的設定、可歸責核准，以及失敗與例外路徑演練。 |
-| 以候選版本為單位的證據包 | PR 檢查、冷啟 checkout、業主驗收與 Release 在各自版本回答不同問題。 | 建置輸入、產物與核准的來源證明，以及留存與重演程序。 |
+| 以候選版本為單位的證據包 | PR 檢查、全新檢出、業主驗收與 Release 在各自版本回答不同問題。 | 建置輸入、產物與核准的來源證明，以及留存與重演程序。 |
 | 持久且可歸責的決策流程 | 聚合及單程序鎖保護受支援的原型路徑。IR-03 揭露信任邊界。 | 持久歷程、授權決策者、儲存並行保證與跨實例復原測試。 |
 | 量測工程效能 | 審查與測試敏感度帶來具體可觀察的改善。 | 可比較的投入基線，及預先定義的品質、時間、重工與審查成本指標。 |
 
@@ -613,13 +663,13 @@ SHA 短碼指向儲存庫中的提交，來源連結可查閱完整 SHA。帶箭
 
 #### S02 · 方法論架構
 
-- **核心訊息** — 運作模式串接授權、實作回饋與交付證據。
-- **主視覺** — 機制與工程產出關係圖。
-- **關鍵元件與關係** — 上下文與業主意圖輸入契約。領域和測試引導實作。審查與關卡回傳回饋及證據。
-- **支持證據** — [E01](#e01) · [E02](#e02) · [E04](#e04) · [E08](#e08) · [E10](#e10) · [E21](#e21)
-- **來源章節與圖號** — [第 2 章](#sec-02) · [F02](#fig-02)
-- **建議視覺層級** — 以契約到實作的路徑為主，突出授權與回饋連線。
-- **必要限制** — 具回饋的生命週期架構，實際執行歷程以案例為準。
+- **核心訊息** — AC-08 展示同一條終態規則如何連結授權、工程回饋與交付證據。
+- **主視覺** — F02 五個概念層級，標亮 AC-08 與 IR-03 的證據路徑。
+- **關鍵元件與關係** — 業主核准終態規則，規格與決策紀錄提供上下文。代理人在 Release 中實作規則，測試驗證 HTTP 409。獨立審查將 IR-03 送回業主裁決，驗收與 CI 結果綁定各自版本。
+- **支持證據** — [E02](#e02) · [E05](#e05) · [E06](#e06) · [E09](#e09) · [E17](#e17) · [E20](#e20) · [E21](#e21)
+- **來源章節與圖號** — [第 II 章導讀](#executive-walkthrough) · [F02](#fig-02)
+- **建議視覺層級** — 以終態規則的路徑為主，淡化其他連線。突出從 IR-03 回到業主的決策箭頭。
+- **必要限制** — 五個層級是概念分組。人工驗收與 CI 測試各有版本，工作可回饋修正。
 
 <a id="s03"></a>
 
@@ -661,13 +711,13 @@ SHA 短碼指向儲存庫中的提交，來源連結可查閱完整 SHA。帶箭
 
 #### S06 · SDD／DDD／TDD 整合
 
-- **核心訊息** — AC-08 示範業務規則如何成為可執行的不變量。
-- **主視覺** — AC-08 經契約、聚合、可執行 Red／Green 與 HTTP 409 的路徑。
-- **關鍵元件與關係** — T03 執行領域轉移規則與矩陣測試，後續 HTTP 檢查驗證契約錯誤。
-- **支持證據** — [E02](#e02) · [E04](#e04) · [E05](#e05) · [E06](#e06) · [E10](#e10)
-- **來源章節與圖號** — [第 4 章](#sec-04) · [第 5 章](#sec-05) · [第 6 章](#sec-06) · [第 9 章](#sec-09) · [F04](#fig-04) · [F05](#fig-05)
-- **建議視覺層級** — 凸顯 T03 的 16 項失敗 → 16 項通過回饋。
-- **必要限制** — T02 由編譯 Red 開始。T06–T09 缺少完整 Red／Green 紀錄。
+- **核心訊息** — AC-08 的禁止狀態轉移證明業務規格如何轉成可測試的領域規則。
+- **主視覺** — 用同一個例子貫穿互相連結的 SDD／DDD／TDD。Rejected 再次 Submit 時回傳 HTTP 409，後續 GET 仍顯示原駁回快照。
+- **關鍵元件與關係** — SDD 要求無效命令保留狀態。DDD 由 Release 回傳 InvalidState。TDD 在 T03 以 stub 失敗引導轉移實作，後續 HTTP 檢查確認 409 與快照保留。
+- **支持證據** — [E02](#e02) · [E04](#e04) · [E05](#e05) · [E06](#e06) · [E10](#e10) · [E17](#e17)
+- **來源章節與圖號** — [第 II 章導讀](#executive-walkthrough) · [第 IX 章案例映射](#case-walkthrough) · [F04](#fig-04) · [F05](#fig-05)
+- **建議視覺層級** — 將 Rejected 再送審的命令與不變的 GET 並排，讓 T03 Red／Green 成為旁邊的驗證註記。
+- **必要限制** — T03 的 16 項 Red／Green 屬整套轉移與駁回驗證。T06–T09 缺少完整 Red／Green 紀錄。
 
 <a id="s07"></a>
 
@@ -692,6 +742,11 @@ SHA 短碼指向儲存庫中的提交，來源連結可查閱完整 SHA。帶箭
 - **來源章節與圖號** — [第 5 章](#sec-05) · [第 9 章](#sec-09) · [F04](#fig-04) · [F09](#fig-09)
 - **建議視覺層級** — 凸顯終態並標註儲存庫的原子邊界。
 - **必要限制** — 任一方可能勝出。IR-03 限制內部回呼快照來源。未主張伺服器端確實重疊。
+
+**四狀態圖繪製藍圖（AC-08）**。由左至右放置 Draft、PendingApproval，右側分成 Approved 與 Rejected 兩個終態。建立產生 Draft。只畫三條成功轉移：Draft 經 Submit 進入 PendingApproval，PendingApproval 經 Approve 進入 Approved，或經帶非空白原因的 Reject 進入 Rejected。在終態下方用「Rejected 再送審 → HTTP 409 → GET 維持原快照」註記禁止轉移，避免以自迴圈暗示命令成功。 [E05](#e05) · [E06](#e06) · [E17](#e17)
+
+**競爭決策時序繪製藍圖（AC-10）**。泳道由左至右為核准請求、駁回請求、API／Application、Repository Adapter、Release。從 PendingApproval 開始。兩個請求各自送出命令，使用兩個依序進入的鎖區塊表達相同儲存庫的互斥。第一個區塊讀取目前快照、執行領域命令、寫回終態，回傳 HTTP 200。第二個區塊讀到新終態，領域操作拒絕且無寫回，回傳 HTTP 409。最後由用戶端 GET 比較勝方回應。上方狀態圖為主，時序置於下方，標示為核准勝出的一個示例。任一方可勝出，起始訊號可協調測試請求，伺服器是否重疊沒有實測證據。IR-03 放在鎖區塊外側註腳，限定為內部回呼違反契約。 [E06](#e06) · [E07](#e07) · [E09](#e09) · [E17](#e17)
+
 
 <a id="s09"></a>
 

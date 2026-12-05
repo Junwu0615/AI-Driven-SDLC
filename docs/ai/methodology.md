@@ -1,6 +1,6 @@
 # AI-Driven SDLC — Architecture & Engineering Operating Model
 
-Canonical EN · [ZH](../zh-TW/ai/methodology.md)
+Canonical EN · [ZH Translation](../zh-TW/ai/methodology.md)
 
 This post-release account explains how ReleaseFlow v0.1.0 exercised an AI-driven engineering lifecycle. The approved specifications remain the implementation contract. The [Evidence Registry](#evidence-register) binds claims to their source and scope.
 
@@ -43,9 +43,27 @@ flowchart TD
 
 ## II. AI-Driven SDLC Methodology Overview
 
-AI-Driven SDLC is the overall engineering framework. Context Engineering supplies authority and current state. SDD converts intent into an approved contract. DDD gives behavioral requirements a domain representation, and TDD uses executable expectations to guide selected implementation work. Agentic Coding executes approved work and returns results. Human Governance authorizes transitions and accepts risk. Automated Quality Gates check executable properties, while Independent Review inspects assumptions and gaps. Evidence-Based Delivery connects those outputs to the approved candidate and published version.
+<a id="executive-walkthrough"></a>
 
-The three specification approvals establish authority in order. Inside an authorized phase, engineering work can loop. A test failure can drive an implementation change, an ambiguity can return to the owner, and a review finding can add verification or require a risk decision. Session 002 stopped a conditional merge because the independent review record was missing. Session 004 resumed after dispositions and approvals. The model represents dependencies and feedback across the lifecycle. [E02](#e02) · [E03](#e03) · [E08](#e08) · [E09](#e09)
+### Executive Walkthrough — AC-08
+
+**Read in 3–5 minutes.** A reviewer has rejected a release and recorded a reason. If someone submits that release again, what should the workflow do? ReleaseFlow must refuse the command and keep the rejected record intact. This walkthrough follows the rule through nine engineering decisions and their evidence. It follows the dependencies a reader needs to understand. Several activities overlapped or repeated in practice. The [full AC-08 and AC-10 mapping](#case-walkthrough) records the wider verification scope.
+
+1. **Human Intent — Decide what a final decision means.** The owner confirmed that Approved and Rejected are terminal. The agent surfaced questions about lifecycle and actor information while drafting the requirements. Session 001 records the decision that became an input to the specification. [E02](#e02)
+2. **SDD — Turn intent into an acceptance contract.** The agent wrote AC-08 to cover every otherwise valid command outside the three allowed transitions and require state preservation. The owner approved Requirements, Design and Tasks separately. The approved design calls for an aggregate transition matrix and an HTTP conflict check, giving modeling and testing a shared contract. [E02](#e02) · [E05](#e05)
+3. **DDD — Locate the rule in the model.** The approved design puts the rule in `Release`. The agent modeled transitions as operations on an immutable snapshot. A valid operation returns a new snapshot with the same ID. A forbidden command with valid input yields `InvalidState`. This outcome can be asserted in the domain and mapped at the HTTP boundary. [E05](#e05) · [E06](#e06)
+4. **TDD — Make a missing rule visible.** The agent wrote cases before implementing the transition behavior. T03 progressed from compiler error `CS0117` to 16 executable failures against stubs and then 16 passes. The suite includes 12 state/command pairs and four additional rejection-validation cases. AC-08 is exercised by the lifecycle matrix. [E04](#e04) · [E06](#e06)
+5. **Agentic Coding — Implement and connect the behavior.** With task progression approved by the owner, the agent used feedback from T03 to implement and refactor the transitions. The HTTP layer maps `InvalidState` to HTTP 409 with `invalid_state`. The integration test exercises nine forbidden pairs and checks that retrieval returns the original snapshot. [E03](#e03) · [E04](#e04) · [E06](#e06)
+6. **Quality Gates — Recheck the behavior at a named revision.** The agent connected the criterion to its tests and ran the approved verification path. GitHub Actions ran restore, Release build and xUnit. The owner retained authority over progression. The traceability matrix and revision-specific CI results give the reviewer both the acceptance argument and executed results. [E10](#e10) · [E12](#e12) · [E15](#e15)
+7. **Independent Review — Examine the boundaries of the guarantee.** A separate Codex session inspected the repository callback. Session 004 reproduced IR-03: an internal caller violating the callback contract could republish a stale snapshot with the same ID. The owner accepted that residual risk. Supported HTTP handlers still route domain operations through the current snapshot. [E07](#e07) · [E08](#e08) · [E09](#e09)
+8. **Human Acceptance — Confirm the outcome through the public interface.** The agent prepared the demo runbook. At `ec5c191`, the owner resubmitted a Rejected release, observed HTTP 409 with `invalid_state`, then retrieved the unchanged rejection reason. That observation forms part of the owner's approval for the acceptance baseline. [E17](#e17)
+9. **Release Evidence — Bind each result to the version it covers.** The published tag points to `a043256`, whose dedicated main-push job checked out that same SHA and passed 81 tests. The owner's HTTP observations remain attached to `ec5c191`. Evidence recovery checks the approved criterion, the owner record and the released revision together. [E10](#e10) · [E17](#e17) · [E20](#e20) · [E21](#e21)
+
+### Operating Model
+
+Governance and context span the lifecycle. Human Governance controls authorization and risk decisions. Context Engineering supplies the instructions, approved specifications, decisions, and revision context needed to act. Agents draft, model, implement, and verify within that authority. SDD, DDD, and TDD share evidence and can send work back for clarification. Automated gates and independent review produce distinct verification signals. Delivery binds those results and owner decisions to the published revision. [F02](#fig-02)
+
+The three specification approvals establish authority in order. Within approved work, a test can send implementation back for refinement and a review can change the release decision. Session 002 stopped a conditional merge when the independent review record was missing. Session 004 resumed after the owner approved dispositions and authorized progression. [E02](#e02) · [E03](#e03) · [E08](#e08) · [E09](#e09)
 
 | Classification | Scope |
 | --- | --- |
@@ -72,31 +90,47 @@ The three specification approvals establish authority in order. Inside an author
 
 ```mermaid
 flowchart TD
-    H["Owner governance"]
-    C["Repository context"]
-    S["Approved contract"]
-    D["Domain model"]
-    T["Executable checks"]
-    A["Agent implementation"]
-    Q["Quality gates"]
-    R["Independent review"]
-    E["Delivery evidence"]
-    H -->|approves| S
-    C -->|constrains| S
-    C -->|bounds| A
-    S --> D --> T --> A
-    A --> Q --> E
-    A --> R --> E
-    Q -.->|failures| A
-    R -.->|risk decision| H
-    H -->|authorizes| E
+    subgraph GOV["Governance Plane"]
+        H["Owner · authority and risk"]
+    end
+    subgraph CTX["Context Plane"]
+        C["Instructions · specs · decisions · sessions"]
+    end
+    subgraph EXE["Engineering Execution Plane"]
+        direction LR
+        S["SDD · approved contract"]
+        D["DDD · domain model"]
+        T["TDD · executable expectations"]
+        W["Agentic Coding · approved tasks throughout"]
+        S -->|defines behavior| D
+        D <-->|model and test feedback| T
+        T -.->|surface ambiguity| S
+        W -.->|draft and trace| S
+        W -.->|model and implement| D
+        W -.->|run and refine| T
+    end
+    subgraph ASSURE["Assurance Plane"]
+        Q["Automated quality gates"]
+        R["Independent review"]
+    end
+    subgraph DELIVERY["Delivery & Evidence"]
+        E["Revision · acceptance · release"]
+    end
+    H -->|sets authority| EXE
+    C -->|supplies current context| EXE
+    C -->|supplies scope and provenance| ASSURE
+    EXE -->|candidate and checks| ASSURE
+    ASSURE -.->|failures and findings| EXE
+    ASSURE -.->|residual risk decision| H
+    ASSURE -->|results with SHA| DELIVERY
+    H -->|accepts and authorizes| DELIVERY
 ```
 
-- **Purpose** — Show the principal artifact handoffs and feedback.
-- **Architecture boundary** — Operating model from owner intent to delivery evidence.
-- **Components and responsibilities** — Context constrains the contract and execution. Domain and tests inform implementation. Gates and review supply separate signals.
-- **Relationships and flow semantics** — Solid arrows carry authority, artifacts, or results as labeled. Dotted arrows return engineering feedback.
-- **Key takeaway** — Review and execution can send work back for clarification or correction.
+- **Purpose** — Show authority and context across phases, and the dependencies among engineering, assurance, and delivery.
+- **Architecture boundary** — The five groupings are conceptual and span owner intent through traceable release. See [F09](#fig-09) for the application deployment boundary. The planes have no separate service deployments.
+- **Components and responsibilities** — Governance owns authority and risk, and context supplies inputs for action. Engineering combines SDD, DDD, and TDD, with agents working across all three within scope. Assurance gathers CI and independent review evidence. Delivery binds acceptance and verification to the released revision.
+- **Relationships and flow semantics** — Solid lines carry the labeled authority, artifact, or result. The two-way edge connects domain modeling with test expectations. Dashed lines show agent participation, clarification, assurance feedback, or risk escalation.
+- **Key takeaway** — In AC-08, the agent connects the terminal-state rule to the contract, aggregate, and tests. IR-03 sends an assurance finding back to the owner. Acceptance and CI records then support the release.
 - **Evidence references** — [E01](#e01) · [E02](#e02) · [E04](#e04) · [E08](#e08) · [E09](#e09) · [E10](#e10) · [E21](#e21)
 - **Slide mapping** — [S02](#s02)
 
@@ -476,30 +510,46 @@ Each row maps evidence to an engineering concern. The rows capture dependencies 
 
 ```mermaid
 flowchart TD
-    HTTP["HTTP client / xUnit probes"]
-    subgraph HOST["Single ASP.NET Core host"]
-        API["ReleaseEndpoints"]
-        ROOT["ReleaseApiHost"]
-        APP["ReleaseApplicationService"]
-        PORT["IReleaseRepository"]
-        STORE["InMemoryReleaseRepository · one lock"]
-        DOM["Release · immutable snapshot"]
-        API --> APP
-        APP -->|create| DOM
-        APP -->|read / apply transition| PORT
-        PORT -->|bound adapter| STORE
-        STORE -->|invoke domain callback| DOM
-        ROOT -.->|binds per host| PORT
-        STORE -.->|implements| PORT
+    HTTP["HTTP client / Kestrel test caller"]
+    subgraph HOST["One ASP.NET Core host"]
+        subgraph API["API · transport and composition"]
+            EP["ReleaseEndpoints"]
+            ROOT["ReleaseApiHost"]
+        end
+        subgraph APP["Application · use cases"]
+            SVC["ReleaseApplicationService"]
+            PORT["IReleaseRepository"]
+        end
+        subgraph ADAPTER["Repository Adapter · inside API project"]
+            STORE["InMemoryReleaseRepository"]
+        end
+        subgraph DOMAIN["Domain · lifecycle rules"]
+            REL["Release · immutable snapshot"]
+        end
+        EP --> SVC
+        SVC -->|create| REL
+        SVC -->|read or apply transition| PORT
+        PORT -->|dispatch to adapter| STORE
+        STORE -->|evaluate current snapshot via callback| REL
+        ROOT -.->|DI binds IReleaseRepository to singleton| STORE
     end
-    HTTP --> API
+    subgraph STATIC["Static Dependency · project references"]
+        direction LR
+        PA["ReleaseFlow.Api"]
+        PP["ReleaseFlow.Application"]
+        PD["ReleaseFlow.Domain"]
+        PA ==> PP
+        PA ==> PD
+        PP ==> PD
+    end
+    HTTP --> EP
 ```
 
-- **Purpose** — Locate runtime calls, the storage port, and the host boundary.
-- **Architecture boundary** — One ASP.NET Core process. xUnit/Kestrel integration probes enter through HTTP outside that logical application boundary.
-- **Components and responsibilities** — API endpoints map HTTP, Application coordinates use cases, Domain owns invariants, and the API adapter owns process-local storage and locking.
-- **Relationships and flow semantics** — Solid arrows are runtime calls and binding resolution. Dotted arrows show the composition binding and adapter implementation of the port. Static project dependencies are API → Application and Domain, and Application → Domain. The test harness can host Kestrel in its own test process.
-- **Key takeaway** — The Layered Monolith keeps HTTP and publication coordination outside the aggregate.
+- **Purpose** — Distinguish runtime calls, static project dependencies, and startup DI binding.
+- **Architecture boundary** — One ASP.NET Core host runs the Layered Monolith. The repository adapter belongs to the API project. The HTTP client sits outside the logical application boundary. The harness can start Kestrel inside the test process.
+- **Components and responsibilities** — API endpoints map HTTP responses. The Application service coordinates use cases through a repository port. The Domain aggregate owns lifecycle rules. Under one lock, the adapter looks up the current snapshot, invokes the domain callback supplied by the Application service, and publishes a successful result.
+- **Relationships and flow semantics** — Thin solid arrows are request-time calls, including dispatch through the repository port. The dashed arrow marks ReleaseApiHost's default binding of IReleaseRepository to the per-host singleton adapter. Thick arrows are confined to the static inset and run from the referencing project to its dependency.
+- **Key takeaway** — API references Application and Domain, and Application references Domain. HTTP handling, storage coordination, and startup composition have explicit boundaries.
 - **Evidence references** — [E05](#e05) · [E06](#e06) · [E07](#e07) · [E09](#e09)
 - **Slide mapping** — [S07](#s07) · [S08](#s08)
 
@@ -545,33 +595,33 @@ flowchart TD
 
 ### Evidence Registry
 
-Short SHAs identify repository commits. Use the linked evidence for full SHAs. PR rows with arrows use PR head → checked-out synthetic merge. Other arrows express the revision relationship stated in the row.
+Short SHAs identify repository commits. Use the linked evidence for full SHAs. PR rows with arrows use PR head → checked-out synthetic merge. Other arrows express the revision relationship stated in the row. Relative links navigate the current checkout. Links marked pinned SHA resolve to the revision that contains the historical record. The applicable Git SHA / checkpoint column identifies what the verification covered.
 
 | ID | Supported claim | Source artifact | Evidence classification | Applicable Git SHA / checkpoint | Verification scope | Result | Known limitations | Source links |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | <a id="e01"></a>E01 | Repository governance has explicit gates. | AGENTS.md | Observed Evidence | `a043256` | Instruction inspection. | Approvals, limits, SDK convention, and handoff are defined. | Policy text requires execution evidence. | [AGENTS.md](../../AGENTS.md) |
-| <a id="e02"></a>E02 | Owner approved Requirements, Design and Tasks separately. | Session 001 / Decision Log / Specs | Historical Record | `723287d` | Bootstrap and approved baseline. | Intent and AC-01–AC-14 entered the baseline. T01–T12 required, T13–T14 optional. | Records conversational approvals. | [001-specification-governance.md](../../docs/ai/sessions/001-specification-governance.md) · [decision-log.md](../../docs/ai/decision-log.md) · [tasks.md](../../specs/001-release-approval/tasks.md) |
+| <a id="e02"></a>E02 | Owner approved Requirements, Design and Tasks separately. | Session 001 / Decision Log / Specs | Historical Record | `723287d` | Bootstrap and approved baseline. | Intent and AC-01–AC-14 entered the baseline. T01–T12 required, T13–T14 optional. | Records conversational approvals. | [001-specification-governance.md](../../docs/ai/sessions/001-specification-governance.md) · [decision-log.md](../../docs/ai/decision-log.md) · [tasks.md](../../specs/001-release-approval/tasks.md) · [Pinned SHA · Approved requirements](https://github.com/Junwu0615/AI-Driven-SDLC/blob/723287d18e5de9db9e2235ee9be63c90baa44533/specs/001-release-approval/requirements.md) |
 | <a id="e03"></a>E03 | Agent executed approved tasks and owner controlled permissions. | Decision Log / Session 002 | Historical Record | T01–T12 → `4381f13` | Implementation progression and dependency permissions. | Scoped implementation checkpoint and agent reports. | Execution history includes uncommitted work. | [002-implementation-and-validation.md](../../docs/ai/sessions/002-implementation-and-validation.md) · [decision-log.md](../../docs/ai/decision-log.md) |
-| <a id="e04"></a>E04 | T02–T05 have differing strengths of TDD evidence. | Workflow / Session 002 | Historical Record | T02–T05 → `4381f13` | Intermediate local runs before the implementation checkpoint. | T02 compile Red and 9 Green. T03, T04, T05 executable Red → Green: 16, 7, 9 cases respectively. | Intermediate runs lack individual SHAs. T06–T09 have incomplete Red/Green provenance. | [workflow.md](../../docs/ai/workflow.md) · [002-implementation-and-validation.md](../../docs/ai/sessions/002-implementation-and-validation.md) |
+| <a id="e04"></a>E04 | T02–T05 have differing strengths of TDD evidence. | Workflow / Session 002 | Historical Record | T02–T05 → `4381f13` | Intermediate local runs before the implementation checkpoint. | T02 compile Red and 9 Green. T03, T04, T05 executable Red → Green: 16, 7, 9 cases respectively. | Intermediate runs lack individual SHAs. T06–T09 have incomplete Red/Green provenance. | [workflow.md](../../docs/ai/workflow.md) · [002-implementation-and-validation.md](../../docs/ai/sessions/002-implementation-and-validation.md) · [Pinned SHA · TDD workflow record](https://github.com/Junwu0615/AI-Driven-SDLC/blob/4381f130a5fb3702b4c814d05c52827cd87acf09/docs/ai/workflow.md) |
 | <a id="e05"></a>E05 | AC-08 is expressed in lifecycle invariants. | Requirements / Design / Release.cs | Observed Evidence | `723287d` → `a043256` | Spec tree comparison and aggregate source inspection. | Specs match. The aggregate permits three transitions and retains identity on new snapshots. | Static inspection and approved behavior are distinct from a test run. | [requirements.md](../../specs/001-release-approval/requirements.md) · [design.md](../../specs/001-release-approval/design.md) · [Release.cs](../../src/ReleaseFlow.Domain/Release.cs) |
 | <a id="e06"></a>E06 | AC-08 and AC-10 assertions exist at the released revision. | xUnit domain and HTTP tests | Observed Evidence | `a043256` | Named test and assertion inspection. | 12 domain pairs, 9 forbidden HTTP pairs, one bounded competing-decision HTTP test with GET comparison. | Bounded coordination cannot establish critical-section overlap. | [ReleaseTransitionTests.cs](../../tests/ReleaseFlow.Tests/ReleaseTransitionTests.cs) · [ReleaseHttpTests.cs](../../tests/ReleaseFlow.Tests/ReleaseHttpTests.cs) · [ReleaseConcurrencyHttpTests.cs](../../tests/ReleaseFlow.Tests/ReleaseConcurrencyHttpTests.cs) |
 | <a id="e07"></a>E07 | A Layered Monolith uses an atomic process-local store on supported paths. | API / Application / repository adapter | Observed Evidence | `a043256` | Source, project references, dependency injection and lock inspection. | One bounded context, one aggregate, five business operations, and one default store per host. | Volatile storage and a caller-dependent snapshot provenance contract. | [ReleaseApiHost.cs](../../src/ReleaseFlow.Api/ReleaseApiHost.cs) · [ReleaseApplicationService.cs](../../src/ReleaseFlow.Application/ReleaseApplicationService.cs) · [IReleaseRepository.cs](../../src/ReleaseFlow.Application/IReleaseRepository.cs) · [InMemoryReleaseRepository.cs](../../src/ReleaseFlow.Api/Infrastructure/InMemoryReleaseRepository.cs) |
-| <a id="e08"></a>E08 | A missing review stopped a conditional merge and a separate review identified gaps. | Sessions 002–003 / Independent Review | Historical Record | `083f580` reviewed | Separate Codex session, two review rounds. | Pass with five low-severity findings at closure. | First round reused build outputs. Second round was source-only. | [002-implementation-and-validation.md](../../docs/ai/sessions/002-implementation-and-validation.md) · [003-independent-review.md](../../docs/ai/sessions/003-independent-review.md) · [independent-review-report.md](../../docs/ai/independent-review-report.md) |
-| <a id="e09"></a>E09 | Targeted checks supported review dispositions. | Session 004 / Validation Report / repository tests | Historical Record | `52298b0` + local patch → `1f1cc23` → `479c35b` | Exact checkout, local correction, separate fault injections, and owner risk decision. | IR-01 verified. IR-02 fixed. IR-03 reproduced and accepted. IR-04 and IR-05 fixed with 2 injected regressions detected. | Fault injections ran only in a verification clone. IR-03 persists for a contract-violating caller. | [004-validation-and-delivery.md](../../docs/ai/sessions/004-validation-and-delivery.md) · [validation-report.md](../../docs/validation/validation-report.md#session-004-local-correction-verification) · [InMemoryReleaseRepositoryTests.cs](../../tests/ReleaseFlow.Tests/InMemoryReleaseRepositoryTests.cs) |
-| <a id="e10"></a>E10 | Each approved criterion has a verification mapping. | Requirements / Traceability Matrix / Validation Report | Observed Evidence | `723287d`, evidence read at `a043256` | Compare AC IDs and locate named source tests. | 14/14 IDs present once each in the matrix and results table. 11 named test methods located. | Mapping completeness does not measure test effectiveness. | [requirements.md](../../specs/001-release-approval/requirements.md) · [traceability-matrix.md](../../docs/validation/traceability-matrix.md) · [validation-report.md](../../docs/validation/validation-report.md) |
-| <a id="e11"></a>E11 | Integration, failure propagation and overlay reproducibility were exercised. | Session 002 / T09, T10, T11 records | Historical Record | T07–T11 uncommitted; T11 `b37c611` + 29 files | Live HTTP/OpenAPI, local CI simulation, and a cold clone with candidate overlay. | T07 rechecked 400/415. T09 80 tests and 12 smoke requests passed. T10 stopped on each simulated failure. T11 80 tests and POST/GET smoke passed. | T11 verifies the overlaid candidate, with no exact candidate commit. | [002-implementation-and-validation.md](../../docs/ai/sessions/002-implementation-and-validation.md) · [t09-local-verification.md](../../docs/validation/t09-local-verification.md) · [t10-local-verification.md](../../docs/validation/t10-local-verification.md) · [t11-checkout-verification.md](../../docs/validation/t11-checkout-verification.md) |
+| <a id="e08"></a>E08 | A missing review stopped a conditional merge and a separate review identified gaps. | Sessions 002–003 / Independent Review | Historical Record | `083f580` reviewed | Separate Codex session, two review rounds. | Pass with five low-severity findings at closure. | First round reused build outputs. Second round was source-only. | [002-implementation-and-validation.md](../../docs/ai/sessions/002-implementation-and-validation.md) · [003-independent-review.md](../../docs/ai/sessions/003-independent-review.md) · [independent-review-report.md](../../docs/ai/independent-review-report.md) · [Pinned SHA · Session 003 archive](https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/docs/ai/sessions/003-independent-review.md) |
+| <a id="e09"></a>E09 | Targeted checks supported review dispositions. | Session 004 / Validation Report / repository tests | Historical Record | `52298b0` + local patch → `1f1cc23` → `479c35b` | Exact checkout, local correction, separate fault injections, and owner risk decision. | IR-01 verified. IR-02 fixed. IR-03 reproduced and accepted. IR-04 and IR-05 fixed with 2 injected regressions detected. | Fault injections ran only in a verification clone. IR-03 persists for a contract-violating caller. | [004-validation-and-delivery.md](../../docs/ai/sessions/004-validation-and-delivery.md) · [validation-report.md](../../docs/validation/validation-report.md#session-004-local-correction-verification) · [InMemoryReleaseRepositoryTests.cs](../../tests/ReleaseFlow.Tests/InMemoryReleaseRepositoryTests.cs) · [Pinned SHA · IR-03 and correction evidence](https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/docs/validation/validation-report.md#session-004-local-correction-verification) |
+| <a id="e10"></a>E10 | Each approved criterion has a verification mapping. | Requirements / Traceability Matrix / Validation Report | Observed Evidence | `723287d`, evidence read at `a043256` | Compare AC IDs and locate named source tests. | 14/14 IDs present once each in the matrix and results table. 11 named test methods located. | Mapping completeness does not measure test effectiveness. | [requirements.md](../../specs/001-release-approval/requirements.md) · [traceability-matrix.md](../../docs/validation/traceability-matrix.md) · [validation-report.md](../../docs/validation/validation-report.md) · [Pinned SHA · Release-target matrix](https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/docs/validation/traceability-matrix.md) |
+| <a id="e11"></a>E11 | Integration, failure propagation and overlay reproducibility were exercised. | Session 002 / T09, T10, T11 records | Historical Record | T07–T11 uncommitted; T11 `b37c611` + 29 files | Live HTTP/OpenAPI, local CI simulation, and a cold clone with candidate overlay. | T07 rechecked 400/415. T09 80 tests and 12 smoke requests passed. T10 stopped on each simulated failure. T11 80 tests and POST/GET smoke passed. | T11 verifies the overlaid candidate, with no exact candidate commit. | [002-implementation-and-validation.md](../../docs/ai/sessions/002-implementation-and-validation.md) · [t09-local-verification.md](../../docs/validation/t09-local-verification.md) · [t10-local-verification.md](../../docs/validation/t10-local-verification.md) · [t11-checkout-verification.md](../../docs/validation/t11-checkout-verification.md) · [Pinned SHA · Historical overlay record](https://github.com/Junwu0615/AI-Driven-SDLC/blob/4381f130a5fb3702b4c814d05c52827cd87acf09/docs/validation/t11-checkout-verification.md) |
 | <a id="e12"></a>E12 | The pipeline defines executable checks and event filters. | ReleaseFlow CI YAML and SDK pin | Observed Evidence | `a043256` | Workflow and SDK configuration inspection. | PRs targeting main and main pushes subject to path filters. SDK 10.0.404, restore, Release build, xUnit. | Workflow configuration does not establish required branch checks. | [ci.yml](../../.github/workflows/ci.yml) · [global.json](../../global.json) |
 | <a id="e13"></a>E13 | Initial and pre-correction PR checks passed. | Two historical PR CI job logs | Observed Evidence | `4381f13` → `e30a56a`<br>`52298b0` → `3721883` | PR head → checked-out synthetic merge for each job. | 80 passed in each job, with 0 failed and 0 skipped. | Hosted counts belong to the respective synthetic merge runs. | [CI job 144855307075](https://github.com/Junwu0615/AI-Driven-SDLC/actions/runs/47277675930/job/144855307075) · [CI job 144886973527](https://github.com/Junwu0615/AI-Driven-SDLC/actions/runs/47287302449/job/144886973527) |
-| <a id="e14"></a>E14 | AC-14 passed at the published candidate. | Session 004 exact checkout | Historical Record | `479c35b` | Fresh GitHub clone, empty caches and outputs, WSL2, existing pinned Linux SDK. | SDK 10.0.404, 0 warnings and errors each, 81 passed, 0 failed/skipped, OpenAPI 200, POST 201, matching GET 200, second process 404. | Candidate-specific procedure relied on available SDK and NuGet.org. | [validation-report.md](../../docs/validation/validation-report.md#session-004-published-candidate-and-delivery-gate) · [004-validation-and-delivery.md](../../docs/ai/sessions/004-validation-and-delivery.md) |
+| <a id="e14"></a>E14 | AC-14 passed at the published candidate. | Session 004 exact checkout | Historical Record | `479c35b` | Fresh GitHub clone, empty caches and outputs, WSL2, existing pinned Linux SDK. | SDK 10.0.404, 0 warnings and errors each, 81 passed, 0 failed/skipped, OpenAPI 200, POST 201, matching GET 200, second process 404. | Candidate-specific procedure relied on available SDK and NuGet.org. | [validation-report.md](../../docs/validation/validation-report.md#session-004-published-candidate-and-delivery-gate) · [004-validation-and-delivery.md](../../docs/ai/sessions/004-validation-and-delivery.md) · [Pinned SHA · Exact-candidate checkout](https://github.com/Junwu0615/AI-Driven-SDLC/blob/7692cfb0446f375c61e4077bbaebfc5db58d309a/docs/validation/validation-report.md#session-004-published-candidate-and-delivery-gate) |
 | <a id="e15"></a>E15 | Both pre-merge PR checks succeeded. | Candidate and final PR CI job logs | Observed Evidence | `479c35b` → `4bbb9d9`<br>`7692cfb` → `05c5ede` | PR head → checked-out synthetic merge for each job. | Each logged SDK 10.0.404, 0 build warnings/errors, 81 passed, 0 failed, 0 skipped. | The actual merge was `019d093`. These jobs ran on different commits. | [CI job 144902039273](https://github.com/Junwu0615/AI-Driven-SDLC/actions/runs/47291897397/job/144902039273) · [CI job 144903784758](https://github.com/Junwu0615/AI-Driven-SDLC/actions/runs/47292429854/job/144903784758) |
 | <a id="e16"></a>E16 | A post-merge main push passed CI. | Main push CI job log | Observed Evidence | `daea6d9` | Actual checkout on workflow-update commit. | SDK 10.0.404, 0 build warnings/errors, 81 passed, 0 failed, 0 skipped. | Applies to this main revision. | [CI job 144961528400](https://github.com/Junwu0615/AI-Driven-SDLC/actions/runs/47309682442/job/144961528400) |
-| <a id="e17"></a>E17 | The owner formally accepted the demonstrated behavior. | Session 006 / bilingual demo runbooks | Historical Record | `ec5c191` | Owner-run Bash/curl acceptance on 2026-12-05. | 20/20 business HTTP operations, OpenAPI 200 with 5/5 operations, post-shutdown curl 7. | No exact build/test counts, live 404/415, confirmed server overlap, or residual process/temporary file checks in the owner run. | [006-human-acceptance-and-demo-preparation.md](../../docs/ai/sessions/006-human-acceptance-and-demo-preparation.md#9-verification-and-evidence) · [README.md](../../docs/demo/README.md) · [README.md](../../docs/zh-TW/demo/README.md) |
-| <a id="e18"></a>E18 | Owner separately approved the final bilingual documentation. | Session 006 | Historical Record | `58bb4c0` | Review of documentation before closure. | Documentation baseline approved. | Approval scope was documentation. | [006-human-acceptance-and-demo-preparation.md](../../docs/ai/sessions/006-human-acceptance-and-demo-preparation.md#5-human-decisions-and-approvals) |
+| <a id="e17"></a>E17 | The owner formally accepted the demonstrated behavior. | Session 006 / bilingual demo runbooks | Historical Record | `ec5c191` | Owner-run Bash/curl acceptance on 2026-12-05. | 20/20 business HTTP operations, OpenAPI 200 with 5/5 operations, post-shutdown curl 7. | No exact build/test counts, live 404/415, confirmed server overlap, or residual process/temporary file checks in the owner run. | [006-human-acceptance-and-demo-preparation.md](../../docs/ai/sessions/006-human-acceptance-and-demo-preparation.md#9-verification-and-evidence) · [README.md](../../docs/demo/README.md) · [README.md](../../docs/zh-TW/demo/README.md) · [Pinned SHA · Owner acceptance record](https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/docs/ai/sessions/006-human-acceptance-and-demo-preparation.md#9-verification-and-evidence) |
+| <a id="e18"></a>E18 | Owner separately approved the final bilingual documentation. | Session 006 | Historical Record | `58bb4c0` | Review of documentation before closure. | Documentation baseline approved. | Approval scope was documentation. | [006-human-acceptance-and-demo-preparation.md](../../docs/ai/sessions/006-human-acceptance-and-demo-preparation.md#5-human-decisions-and-approvals) · [Pinned SHA · Documentation approval record](https://github.com/Junwu0615/AI-Driven-SDLC/blob/a0432560bb92846ccc6758dcde1a68c2639d51c3/docs/ai/sessions/006-human-acceptance-and-demo-preparation.md#5-human-decisions-and-approvals) |
 | <a id="e19"></a>E19 | Final PR head became part of main via an actual merge commit. | PR #1 / Git metadata | Observed Evidence | `7692cfb` → `019d093` | PR metadata, Git parents and formal review list. | Merged from `7692cfb` at `019d093`. The formal review list was empty. | Session 004 separately records owner authorization and protection status at closure. | [PR #1](https://github.com/Junwu0615/AI-Driven-SDLC/pull/1) · [Merge commit](https://github.com/Junwu0615/AI-Driven-SDLC/commit/019d09315bc7373e75cfd04f488eecb91a4ff50c) · [004-validation-and-delivery.md](../../docs/ai/sessions/004-validation-and-delivery.md) |
 | <a id="e20"></a>E20 | The release target has its own successful CI run. | Release-target main push CI job log | Observed Evidence | `a0432560bb92846ccc6758dcde1a68c2639d51c3` | Main push job checked out the exact release-target SHA. | SDK 10.0.404, Release build 0 warnings, 0 errors, xUnit 81 passed, 0 failed, 0 skipped. | Separate from owner acceptance at `ec5c191`. Zero failures and skips apply to this run. | [CI job 145671357428](https://github.com/Junwu0615/AI-Driven-SDLC/actions/runs/47519152651/job/145671357428) |
 | <a id="e21"></a>E21 | The release is published and the source target is verified. | GitHub Release / annotated tag / Git diff | Observed Evidence | `v0.1.0` → `a0432560bb92846ccc6758dcde1a68c2639d51c3` | Published Release, local and remote peeled tag, diff from acceptance baseline. | Published 2026-12-05 20:24 Taipei time. `ec5c191` → `a043256` changes documentation only. | Release metadata establishes publication and source identity. Deployment is outside the demonstrated scope. | [GitHub Release](https://github.com/Junwu0615/AI-Driven-SDLC/releases/tag/v0.1.0) · [Compare revisions](https://github.com/Junwu0615/AI-Driven-SDLC/compare/ec5c191...a043256) |
 | <a id="e22"></a>E22 | Archives preserve checkpoint decisions and actionable handoff. | Session index / template / draft release notes | Historical Record | Sessions 001–006 through `a043256` | Historical context and publication handoff. | Session 006 and the draft preserve the pre-release proposal for `ec5c191`. | Determine current release status using E21. | [README.md](../../docs/ai/sessions/README.md) · [TEMPLATE.md](../../docs/ai/sessions/TEMPLATE.md) · [v0.1.0.md](../../docs/release-notes/v0.1.0.md) |
-| <a id="e23"></a>E23 | Some checks demonstrably changed decisions and exposed assumptions. | Engineering Retrospective | Retrospective Assessment | Assessment snapshot `daea6d9`; release evidence later in E21 | Interpretation of evidence through Session 005. | Records specific outcomes, setbacks and recovery costs qualitatively. | No controlled time, cost or productivity baseline. Release status in the report reflects its date. | [retrospective-report.md](../../docs/ai/retrospective-report.md) |
+| <a id="e23"></a>E23 | Some checks demonstrably changed decisions and exposed assumptions. | Engineering Retrospective | Retrospective Assessment | Assessment snapshot `daea6d9`; release evidence later in E21 | Interpretation of evidence through Session 005. | Records specific outcomes, setbacks and recovery costs qualitatively. | No controlled time, cost or productivity baseline. Release status in the report reflects its date. | [retrospective-report.md](../../docs/ai/retrospective-report.md) · [Pinned SHA · Archived assessment](https://github.com/Junwu0615/AI-Driven-SDLC/blob/ec5c1915db9d64dc109cfecfbe086199e1b0047c/docs/ai/retrospective-report.md) |
 | <a id="e24"></a>E24 | The prototype informs enterprise hypotheses. | Enterprise applicability plan | Proposed Enterprise Application | — | Plan in Section X, informed by E07, E09, E14, and E23. | Candidate proposals for stronger controls and measurable outcomes. | Requires separate design, authorization, implementation and verification. | [Section X](#sec-10) |
 
 <a id="sec-10"></a>
@@ -613,13 +663,13 @@ Use **AI-Driven SDLC — Architecture & Engineering Operating Model** as the dec
 
 #### S02 · Methodology Architecture
 
-- **Core message** — The operating model connects authority, implementation feedback, and delivery evidence.
-- **Primary visual** — Mechanism and artifact relationship diagram.
-- **Key components and relationships** — Context and owner intent feed the contract. Domain and tests inform agent work. Review and gates return feedback and evidence.
-- **Supporting evidence** — [E01](#e01) · [E02](#e02) · [E04](#e04) · [E08](#e08) · [E10](#e10) · [E21](#e21)
-- **Source sections and figure IDs** — [Section 2](#sec-02) · [F02](#fig-02)
-- **Suggested visual hierarchy** — Center the contract-to-implementation path. Highlight authority and feedback edges.
-- **Essential limitations** — A lifecycle architecture with feedback and case-specific execution histories.
+- **Core message** — AC-08 connects one terminal-state rule to authority, engineering feedback, and delivery evidence.
+- **Primary visual** — F02's five conceptual planes with the AC-08 and IR-03 evidence path highlighted.
+- **Key components and relationships** — The owner approves the terminal-state rule, and specs and decisions supply context. The agent implements the rule in Release and tests the HTTP 409 outcome. Independent review sends IR-03 back to the owner. Acceptance and CI results keep their own revisions.
+- **Supporting evidence** — [E02](#e02) · [E05](#e05) · [E06](#e06) · [E09](#e09) · [E17](#e17) · [E20](#e20) · [E21](#e21)
+- **Source sections and figure IDs** — [Section II walkthrough](#executive-walkthrough) · [F02](#fig-02)
+- **Suggested visual hierarchy** — Foreground the terminal-state rule's path. Mute the other links and highlight the IR-03 escalation to the owner.
+- **Essential limitations** — The planes are conceptual groupings. Acceptance and CI have separate revisions, and feedback can reopen engineering work.
 
 <a id="s03"></a>
 
@@ -661,13 +711,13 @@ Use **AI-Driven SDLC — Architecture & Engineering Operating Model** as the dec
 
 #### S06 · SDD / DDD / TDD Integration
 
-- **Core message** — AC-08 shows how a business rule becomes an executable invariant.
-- **Primary visual** — AC-08 path through contract, aggregate, executable Red and Green, and HTTP 409.
-- **Key components and relationships** — T03 applies domain transition rules, tests the matrix, and later HTTP checks validate contract errors.
-- **Supporting evidence** — [E02](#e02) · [E04](#e04) · [E05](#e05) · [E06](#e06) · [E10](#e10)
-- **Source sections and figure IDs** — [Section 4](#sec-04) · [Section 5](#sec-05) · [Section 6](#sec-06) · [Section 9](#sec-09) · [F04](#fig-04) · [F05](#fig-05)
-- **Suggested visual hierarchy** — Highlight the T03 16-failure → 16-pass feedback segment.
-- **Essential limitations** — T02 starts at compile Red. T06–T09 lack a complete Red/Green record.
+- **Core message** — An AC-08 forbidden transition shows how a business rule becomes a testable domain invariant.
+- **Primary visual** — One example across SDD, DDD, and TDD. Submitting a Rejected release again returns HTTP 409, and GET still shows the original rejected snapshot.
+- **Key components and relationships** — SDD requires state preservation after an invalid command. DDD makes Release return InvalidState. TDD uses T03 stub failures to guide transition implementation. Later HTTP checks verify 409 and snapshot preservation.
+- **Supporting evidence** — [E02](#e02) · [E04](#e04) · [E05](#e05) · [E06](#e06) · [E10](#e10) · [E17](#e17)
+- **Source sections and figure IDs** — [Section II walkthrough](#executive-walkthrough) · [Section IX case mapping](#case-walkthrough) · [F04](#fig-04) · [F05](#fig-05)
+- **Suggested visual hierarchy** — Place the Rejected resubmission and unchanged GET side by side. Use T03 Red/Green as an evidence annotation.
+- **Essential limitations** — The 16 T03 Red/Green cases span the transition and rejection-validation suite. T06–T09 lack a complete Red/Green record.
 
 <a id="s07"></a>
 
@@ -692,6 +742,11 @@ Use **AI-Driven SDLC — Architecture & Engineering Operating Model** as the dec
 - **Source sections and figure IDs** — [Section 5](#sec-05) · [Section 9](#sec-09) · [F04](#fig-04) · [F09](#fig-09)
 - **Suggested visual hierarchy** — Emphasize terminal states and label the store's atomic boundary.
 - **Essential limitations** — Either outcome can win. IR-03 limits internal callback provenance. No server-overlap claim.
+
+**Four-state drawing blueprint (AC-08).** Place Draft and PendingApproval left to right, with Approved and Rejected branching at the right as terminal states. Creation produces Draft. Draw only the three successful transitions: Submit from Draft to PendingApproval, then Approve to Approved or Reject with a non-blank reason to Rejected. Put “resubmit Rejected → HTTP 409 → GET retains original snapshot” beside the terminal states as an error annotation. A self-loop would imply a successful transition. [E05](#e05) · [E06](#e06) · [E17](#e17)
+
+**Competing-decision sequence blueprint (AC-10).** Set lanes left to right as Approve request, Reject request, API/Application, Repository Adapter, and Release. Start at PendingApproval. Show separate requests and two serialized lock regions for the same store. In the first region, read the current snapshot, evaluate the domain command, publish the terminal snapshot, and return HTTP 200. In the second, read the new terminal state, reject the domain command with no write, and return HTTP 409. Finish with the client's GET matching the winner. Make the state diagram primary and place the sequence below it as one possible approval-winning outcome. Either decision can win. A shared start signal coordinates the test requests, while server overlap remains unverified. Put IR-03 outside the lock region as a footnote about an internal caller violating the contract. [E06](#e06) · [E07](#e07) · [E09](#e09) · [E17](#e17)
+
 
 <a id="s09"></a>
 
