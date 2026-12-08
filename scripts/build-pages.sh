@@ -42,7 +42,7 @@ done
 
 # Require a new directory so a previous assembly cannot leak into the artifact.
 mkdir -- "$destination"
-mkdir -p -- "$destination/zh-TW" "$destination/assets/css" "$destination/assets/js" "$destination/presentations"
+mkdir -p -- "$destination/zh-TW" "$destination/assets/css" "$destination/assets/js" "$destination/assets/img" "$destination/presentations"
 
 for path in "${site_files[@]}"; do
     install -m 0644 -- "$repository_root/site/$path" "$destination/$path"
