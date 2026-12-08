@@ -14,6 +14,7 @@ site_files=(
     zh-TW/index.html
     assets/css/site.css
     assets/js/presentation-preview.js
+    assets/img/og-cover.png
 )
 presentations=(
     ai-driven-sdlc-architecture.pdf
